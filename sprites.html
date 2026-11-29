@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Magic Chef · Firmas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&display=swap">
+<script>try{ const t=localStorage.getItem('mc-tema'); if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; }catch(e){}</script>
+<style>
+:root{
+  --bg:#EADBC2; --card:#FBF7EF; --card2:#F3EAD8; --ink:#3E3127; --soft:#7A6857;
+  --line:rgba(62,49,39,.16); --terra:#A9573A; --terra-ink:#8A452D; --sage:#5E7752; --gold:#B8924A; --gold-soft:#E3C98E;
+  --walnut:#2E2118; --on-dark:#F3E6CF;
+  --display:'Cinzel',Georgia,serif; --body:'Cormorant Garamond',Georgia,serif; --script:'Pinyon Script',cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1E1712; --card:#2E241C; --card2:#382C22; --ink:#EFE3CF; --soft:#B9A68D; --line:rgba(239,227,207,.14);
+  --terra:#D98462; --terra-ink:#E9A182; --sage:#93AE84; --gold:#D4AF6A; --gold-soft:#8F7443; --walnut:#140E0A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1712; --card:#2E241C; --card2:#382C22; --ink:#EFE3CF; --soft:#B9A68D; --line:rgba(239,227,207,.14);
+  --terra:#D98462; --terra-ink:#E9A182; --sage:#93AE84; --gold:#D4AF6A; --gold-soft:#8F7443; --walnut:#140E0A; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.35;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 70px max(16px,env(safe-area-inset-left,0px))}
+button,textarea{font:inherit;color:inherit}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:.05em;margin:0;text-wrap:balance}
+.eyebrow{font-family:var(--display);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage)}
+.mini{font-size:15px;color:var(--soft)}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;justify-content:space-between;padding:14px 18px;background:var(--walnut);color:var(--on-dark);border-radius:10px;border:1px solid var(--gold)}
+header.top h1{font-size:20px;color:#E3C98E}
+header.top .script{font-family:var(--script);font-size:28px;color:#E7A07F;line-height:1}
+header.top a{color:#E3C98E;font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+.panel h2{font-size:16px;color:var(--terra-ink)}
+.panel p{margin:8px 0 0}
+.btn{border:1px solid var(--gold);background:var(--card);padding:9px 14px;border-radius:7px;cursor:pointer;font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.btn:hover{border-color:var(--terra)}
+.btn.ok{border-color:var(--sage);color:var(--sage)}
+.btn.prim{background:var(--walnut);color:#E3C98E;border-color:var(--walnut)}
+.fila{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+
+/* selector (como en vael.html) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.pick{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 6px 6px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;min-width:0}
+.pick:hover,.pick:focus-visible{border-color:var(--sage);transform:translateY(-2px);outline:none}
+.pick[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pick img{width:66px;height:82px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.pick b{display:block;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.yo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.yo img{width:52px;height:64px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;background:var(--card2);border:1px solid var(--line);border-radius:8px}
+.yo .nm{font-family:var(--display);font-weight:700;letter-spacing:.05em;font-size:16px}
+.yo .grow{flex:1;min-width:140px}
+
+/* opciones */
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--gold);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 12px;cursor:pointer;font-family:var(--display);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.seg button+button{border-left:1px solid var(--gold)}
+.seg button[aria-pressed="true"]{background:var(--walnut);color:#E3C98E}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:16px;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--terra)}
+
+/* vista previa */
+.prev{margin-top:14px;padding:18px 12px;border-radius:10px;background:var(--card2);border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden}
+.prev canvas{display:block;max-width:100%;height:auto}
+.nota{font-size:15px;color:var(--soft);font-style:italic;text-align:center;margin:10px 0 0}
+textarea{width:100%;min-height:96px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical;margin-top:10px}
+.estado{font-size:15px;color:var(--soft);margin-top:6px}
+[hidden]{display:none!important}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick img{width:54px;height:68px}.pick b{font-size:14px}.seg button{padding:8px 9px}}
+
+/* modo render para tools/gen-firmas.py */
+body.render{background:transparent;background-image:none;margin:0}
+body.render .wrap{display:none}
+body.render #lienzo-render{display:block}
+#lienzo-render{display:none}
+</style>
+</head>
+<body>
+<canvas id="lienzo-render"></canvas>
+<div class="wrap">
+  <header class="top"><h1>Magic Chef</h1><span class="script">Las firmas del concurso</span><a href="index.html">Volver al índice</a></header>
+
+  <section class="panel">
+    <div class="eyebrow">Para el foro</div>
+    <h2>Tu firma de concursante</h2>
+    <p>Elige a tu personaje y el diseño que más te guste. La firma lleva tu sprite, tu nombre con el color de tu grupo y las Estrellas que llevas en la pizarra.</p>
+  </section>
+
+  <section class="panel" id="quien">
+    <h2>¿Quién eres?</h2>
+    <div id="sel"><p class="mini">Abriendo la lista de concursantes…</p></div>
+  </section>
+
+  <section class="panel" id="firma" hidden>
+    <h2>Tu firma</h2>
+    <div class="fila" role="group" aria-label="Diseño">
+      <div class="seg" id="disenos">
+        <button data-d="a" aria-pressed="true">Banner</button>
+        <button data-d="b" aria-pressed="false">Cuerpo entero</button>
+        <button data-d="c" aria-pressed="false">Compacta</button>
+      </div>
+    </div>
+    <div class="fila">
+      <label class="tg"><input type="checkbox" id="o-est" checked> Estrellas</label>
+      <label class="tg"><input type="checkbox" id="o-ins" checked> Insignias</label>
+      <label class="tg"><input type="checkbox" id="o-fra" checked> Frase «Magic Chef · 2034»</label>
+    </div>
+    <div class="prev"><canvas id="lienzo" width="500" height="200" aria-label="Vista previa de la firma" role="img"></canvas></div>
+    <p class="nota" id="nota">La firma mide 500×200, el máximo que admite el foro. Las estrellas se actualizan al volver a copiar el código.</p>
+    <p class="estado" id="estado"></p>
+
+    <div class="fila">
+      <button class="btn prim" id="copiar">Copiar BBCode</button>
+      <button class="btn" id="png1">Descargar PNG</button>
+      <button class="btn" id="png2">Descargar PNG doble</button>
+    </div>
+    <textarea id="bb" readonly aria-label="Código para la firma del foro"></textarea>
+    <p class="mini" id="bb-nota"></p>
+  </section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BASE='https://jesleytherabbit-prog.github.io/magic-chef/';
+const PAG=BASE+'sprites.html';
+const FB={apiKey:"AIzaSyCK40yLbR9jEi4LSb3UNipmuD-ExXKfPwI",projectId:"appsavada"};
+const URL_DOC=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/partidas/MC-MAGICCHEF-PAGINAS?key=${FB.apiKey}`;
+const ESTR_BB='[img(16px,auto)]https://2img.net/i.imgur.com/xgYhAdJ.png[/img]'; // la misma estrella que usa fogon.html
+const LS='mc-firma';
+const ARCHIVO={maximilian:'max'}; // el sprite de Maximilian se llama max.png
+const sprite=id=>'sprites/concursantes/'+(ARCHIVO[id]||id)+'.png';
+const mini=id=>'sprites/miniaturas/'+id+'.png';
+
+// medidas de la firma (en píxeles de la firma a escala 1)
+const TAM={a:[500,200],b:[500,200],c:[300,120]};
+const ADULTO=1266;               // alto de un adulto en el sprite original: la escala es la misma para todos
+const BUSTO=0.32;                // ventana del busto: 32 % del alto de un adulto (con un poco de aire sobre la cabeza)
+const AIRE=0.035;
+const ORO='#B8924A', ORO_TXT='#94702F', NOGAL='#2A1D14';
+
+let D=null, EST=null, YO=null, DIS='a', OPC={est:true,ins:true,fra:true};
+const IMGS={};
+try{ const g=JSON.parse(localStorage.getItem(LS)||'{}'); YO=g.yo||null; if(TAM[g.d]) DIS=g.d; if(g.o) Object.assign(OPC,g.o); }catch(e){}
+function guardar(){ try{ localStorage.setItem(LS,JSON.stringify({yo:YO,d:DIS,o:OPC})); }catch(e){} }
+
+function cargarImg(src){ if(IMGS[src]) return IMGS[src];
+  return IMGS[src]=new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('No se pudo cargar '+src)); im.src=src; }); }
+
+// centro horizontal de la cabeza: columnas opacas en la parte de arriba del sprite
+const CENTRO={};
+function centroCabeza(im){ if(CENTRO[im.src]!=null) return CENTRO[im.src];
+  let cx=im.naturalWidth/2;
+  try{ const W=im.naturalWidth, H=Math.min(im.naturalHeight,Math.round(ADULTO*0.3)); const c=document.createElement('canvas'); c.width=W; c.height=H;
+    const x=c.getContext('2d'); x.drawImage(im,0,0); const p=x.getImageData(0,0,W,H).data;
+    let top=-1; for(let j=0;j<H&&top<0;j++) for(let i=0;i<W;i++) if(p[(j*W+i)*4+3]>40){ top=j; break; }
+    if(top>=0){ let s=0,n=0; const fin=Math.min(H,top+Math.round(ADULTO*0.14));
+      for(let j=top;j<fin;j++) for(let i=0;i<W;i++) if(p[(j*W+i)*4+3]>40){ s+=i; n++; }
+      if(n) cx=s/n; } }catch(e){}
+  return CENTRO[im.src]=cx; }
+
+function redondeado(x,a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+
+function fondo(x,W,H){
+  redondeado(x,0.5,0.5,W-1,H-1,10);
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#F1E5CF'); g.addColorStop(1,'#E5D3B5'); x.fillStyle=g; x.fill();
+  x.save(); x.clip(); const r=x.createRadialGradient(W*.5,H*.45,10,W*.5,H*.5,W*.62); r.addColorStop(0,'rgba(255,250,240,.35)'); r.addColorStop(1,'rgba(120,90,50,.10)'); x.fillStyle=r; x.fillRect(0,0,W,H); x.restore();
+  x.lineWidth=1; x.strokeStyle=ORO; redondeado(x,0.5,0.5,W-1,H-1,10); x.stroke();
+  x.strokeStyle='rgba(184,146,74,.45)'; redondeado(x,4.5,4.5,W-9,H-9,7); x.stroke();
+}
+
+// busto: ventana de alto fijo (relativo a un adulto), alineada arriba de la cabeza y centrada en ella
+function busto(x,im,a,b,w,h){
+  x.save(); redondeado(x,a,b,w,h,8); x.fillStyle='rgba(251,247,239,.55)'; x.fill(); x.clip();
+  const k=h/(ADULTO*BUSTO); const cx=centroCabeza(im);
+  const dw=im.naturalWidth*k, dh=im.naturalHeight*k;
+  const dx=a+w/2-cx*k, dy=b+ADULTO*AIRE*k;
+  x.imageSmoothingEnabled=false; x.drawImage(im,Math.round(dx),Math.round(dy),Math.round(dw),Math.round(dh)); x.restore();
+  x.lineWidth=1; x.strokeStyle=ORO; redondeado(x,a+.5,b+.5,w-1,h-1,8); x.stroke();
+}
+
+// cuerpo entero: misma escala para todos, pies en el suelo
+function cuerpo(x,im,a,b,w,h){
+  const k=h/(ADULTO*1.01); const dw=im.naturalWidth*k, dh=im.naturalHeight*k;
+  const cxPie=a+w/2, suelo=b+h;
+  x.save(); x.fillStyle='rgba(62,49,39,.16)'; x.beginPath(); x.ellipse(cxPie,suelo-2,Math.min(w/2-4,dw*.42),4,0,0,Math.PI*2); x.fill(); x.restore();
+  x.imageSmoothingEnabled=false; x.drawImage(im,Math.round(cxPie-dw/2),Math.round(suelo-dh),Math.round(dw),Math.round(dh));
+}
+
+function luz(hex){ const v=parseInt(hex.slice(1),16), c=[v>>16&255,v>>8&255,v&255].map(u=>{ u/=255; return u<=.03928?u/12.92:Math.pow((u+.055)/1.055,2.4); }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function placa(x,texto,color,cx,y,maxW,fs0,alto){
+  let fs=fs0; x.font=`700 ${fs}px Cinzel`; while(x.measureText(texto).width>maxW-26&&fs>10){ fs-=1; x.font=`700 ${fs}px Cinzel`; }
+  const tw=x.measureText(texto).width; const w=Math.min(maxW,Math.ceil(tw+30));
+  redondeado(x,cx-w/2,y,w,alto,6); x.fillStyle=NOGAL; x.fill();
+  x.lineWidth=1; x.strokeStyle=ORO; redondeado(x,cx-w/2+.5,y+.5,w-1,alto-1,6); x.stroke();
+  x.strokeStyle='rgba(184,146,74,.35)'; redondeado(x,cx-w/2+3.5,y+3.5,w-7,alto-7,4); x.stroke();
+  x.textAlign='center'; x.textBaseline='middle';
+  if(luz(color)<0.16){ x.lineJoin='round'; x.lineWidth=Math.max(1,fs*.085); x.strokeStyle='rgba(243,230,207,.5)'; x.strokeText(texto,cx,y+alto/2+1); } // los colores oscuros llevan un halo crema para leerse sobre el nogal
+  x.fillStyle=color; x.fillText(texto,cx,y+alto/2+1);
+}
+
+function estrellas(x,im,n,cx,y,sz,gap,maxW){
+  const N=Math.min(12,n), extra=n-N; x.font=`700 ${Math.round(sz*.8)}px Cinzel`;
+  const tx=extra>0?'+'+extra:''; const txW=tx?x.measureText(tx).width+6:0;
+  let s=sz; while(N*(s+gap)-gap+txW>maxW&&s>8) s--;
+  const total=N*(s+gap)-gap+txW; let a=cx-total/2;
+  x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  for(let i=0;i<N;i++){ x.drawImage(im,Math.round(a),Math.round(y),s,s); a+=s+gap; }
+  if(tx){ x.fillStyle=ORO_TXT; x.textAlign='left'; x.textBaseline='middle'; x.fillText(tx,a+6-gap,y+s/2+1); }
+}
+
+function insignias(x,ims,cx,y,sz,gap){ const total=ims.length*(sz+gap)-gap; let a=cx-total/2; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  ims.forEach(im=>{ x.drawImage(im,Math.round(a),Math.round(y),sz,sz); a+=sz+gap; }); }
+
+async function fuentes(){ try{ await Promise.all(['700 24px Cinzel','28px "Pinyon Script"'].map(f=>document.fonts.load(f))); await document.fonts.ready; }catch(e){} }
+
+// dibuja la firma completa en el lienzo; o = {est, ins, fra} y n = número de estrellas
+async function dibujar(cv,id,dis,o,n,escala){
+  const [W,H]=TAM[dis]; cv.width=W*escala; cv.height=H*escala;
+  const p=D.concursantes[id];
+  const [im,est,...ins]=await Promise.all([cargarImg(sprite(id)),o.est?cargarImg('sprites/objetos/estrella.png'):null,
+    ...(o.ins?misInsignias(id).map(b=>cargarImg('insignias/'+b.img).catch(()=>null)):[])]);
+  await fuentes();
+  const x=cv.getContext('2d'); x.setTransform(escala,0,0,escala,0,0); x.clearRect(0,0,W,H);
+  fondo(x,W,H);
+  let L, colX, colW;
+  if(dis==='a'){ busto(x,im,14,12,150,176); colX=178; colW=W-colX-14; }
+  else if(dis==='b'){ x.save(); redondeado(x,12,12,140,176,8); x.fillStyle='rgba(251,247,239,.45)'; x.fill(); x.lineWidth=1; x.strokeStyle='rgba(184,146,74,.6)'; x.stroke(); x.restore(); cuerpo(x,im,12,14,140,172); colX=166; colW=W-colX-14; }
+  else { busto(x,im,9,9,84,102); colX=102; colW=W-colX-9; }
+  const cx=colX+colW/2, chico=dis==='c';
+  const insOk=ins.filter(Boolean);
+  // bloques de la columna derecha, centrados en vertical
+  const bloques=[{h:chico?32:48,f:y=>placa(x,p.n,p.c,cx,y,colW,chico?17:25,chico?32:48)}];
+  if(o.fra) bloques.push({h:chico?22:34,f:y=>{ x.font=`${chico?21:31}px "Pinyon Script"`; x.fillStyle=ORO_TXT; x.textAlign='center'; x.textBaseline='middle'; x.fillText('Magic Chef · 2034',cx,y+(chico?11:17)); }});
+  if(o.est&&n>0&&est) bloques.push({h:chico?13:21,f:y=>estrellas(x,est,n,cx,y,chico?13:21,chico?2:3,colW-8)});
+  if(insOk.length) bloques.push({h:chico?16:26,f:y=>insignias(x,insOk,cx,y,chico?16:26,4)});
+  const sep=chico?4:9; const alto=bloques.reduce((s,b)=>s+b.h,0)+sep*(bloques.length-1);
+  let y=Math.round((H-alto)/2); bloques.forEach(b=>{ b.f(y); y+=b.h+sep; });
+  return cv;
+}
+
+function misInsignias(id){ return (D.insignias||[]).filter(b=>b.la_tienen.includes(id)).slice(0,3); }
+function nEst(id){ return EST&&EST[id]!=null?EST[id]:0; }
+
+// ---------------------------------------------------------------- interfaz
+function pintarSel(){
+  const ids=Object.keys(D.concursantes).sort((a,b)=>D.concursantes[a].n.localeCompare(D.concursantes[b].n,'es'));
+  if(YO&&D.concursantes[YO]){ const p=D.concursantes[YO];
+    $('#sel').innerHTML=`<div class="yo"><img alt="" src="${esc(mini(YO))}"><div class="grow"><div class="nm">${esc(p.n)}</div><div class="mini">${EST&&EST[YO]!=null?`${EST[YO]} ${EST[YO]===1?'estrella':'estrellas'} en la pizarra`:'Estrellas: la pizarra todavía no está publicada'}</div></div><button class="btn" id="cambiar">Cambiar de concursante</button></div>`;
+    $('#cambiar').onclick=()=>{ YO=null; guardar(); pintarSel(); $('#firma').hidden=true; };
+    $('#firma').hidden=false; return; }
+  $('#sel').innerHTML=`<div class="grid">${ids.map(i=>`<button class="pick" data-id="${esc(i)}" aria-pressed="false"><img alt="" loading="lazy" src="${esc(mini(i))}"><b>${esc(D.concursantes[i].n)}</b></button>`).join('')}</div>`;
+  document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ YO=b.dataset.id; guardar(); pintarSel(); actualizar(); $('#firma').scrollIntoView({behavior:'smooth',block:'start'}); });
+}
+
+function bbcode(){ const id=YO, n=nEst(id); const [W,H]=TAM[DIS];
+  let s=`[url=${PAG}][img]${BASE}firmas/${id}-${DIS}.png[/img][/url]`;
+  const extra=[];
+  if(OPC.est&&n>0) extra.push(ESTR_BB.repeat(Math.min(12,n))+(n>12?`[color=#B8924A][b]+${n-12}[/b][/color]`:'')+` [color=#B8924A][b]${n} ${n===1?'estrella':'estrellas'}[/b][/color]`);
+  if(OPC.ins){ const l=misInsignias(id); if(l.length) extra.push(l.map(b=>`[url=${BASE}insignias.html][img(18px,18px)]${D.base}${b.img}[/img][/url]`).join(' ')); }
+  if(extra.length) s+=`\n[size=10]${extra.join('  ')}[/size]`;
+  return s; }
+
+let turno=0;
+async function actualizar(){ if(!YO||!D) return; const t=++turno;
+  document.querySelectorAll('#disenos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===DIS));
+  $('#o-est').checked=OPC.est; $('#o-ins').checked=OPC.ins; $('#o-fra').checked=OPC.fra;
+  const [W,H]=TAM[DIS];
+  $('#nota').textContent=DIS==='c'?'La firma compacta mide 300×120, dentro del máximo de 500×200 que admite el foro. Las estrellas se actualizan al volver a copiar el código.':'La firma mide 500×200, el máximo que admite el foro. Las estrellas se actualizan al volver a copiar el código.';
+  $('#png1').textContent=`Descargar PNG ${W}×${H}`; $('#png2').textContent=`Descargar PNG ${W*2}×${H*2}`;
+  $('#bb').value=bbcode();
+  $('#bb-nota').textContent=`En el código, la imagen lleva tu sprite, tu nombre y la frase; las estrellas${OPC.ins?' y las insignias':''} van en una línea de texto debajo, así se actualizan solas cada vez que vuelves a copiarlo. Si prefieres que todo quede dentro de la imagen, descarga el PNG.`;
+  const n=nEst(YO);
+  $('#estado').textContent=EST==null?'No pude leer la pizarra de Estrellas: la vista previa sale sin estrellas.':(OPC.est&&n===0?'Todavía no tienes Estrellas en la pizarra.':'');
+  const dpr=Math.min(3,Math.max(1,Math.round(window.devicePixelRatio||1)));
+  const tmp=document.createElement('canvas');
+  try{ await dibujar(tmp,YO,DIS,OPC,n,dpr); }catch(e){ $('#estado').textContent='No pude dibujar la firma. Recarga la página para intentarlo de nuevo.'; return; }
+  if(t!==turno) return;
+  const cv=$('#lienzo'); cv.width=tmp.width; cv.height=tmp.height; cv.style.width=W+'px'; cv.getContext('2d').drawImage(tmp,0,0);
+  cv.setAttribute('aria-label',`Vista previa de la firma de ${D.concursantes[YO].n}`);
+}
+
+function copiar(texto,btn){
+  const ok=()=>{ const t=btn.textContent; btn.textContent='Copiado'; btn.classList.add('ok'); setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1600); };
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(texto).then(ok,()=>fallback()); else fallback();
+  function fallback(){ const ta=$('#bb'); ta.focus(); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){} }
+}
+async function descargar(escala){ const cv=document.createElement('canvas'); await dibujar(cv,YO,DIS,OPC,nEst(YO),escala);
+  const [W,H]=TAM[DIS]; cv.toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`firma-${YO}-${DIS}-${W*escala}x${H*escala}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png'); }
+
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-d]'); if(d){ DIS=d.dataset.d; guardar(); actualizar(); return; }
+  if(e.target.id==='copiar'){ $('#bb').value=bbcode(); copiar($('#bb').value,e.target); }
+  if(e.target.id==='png1') descargar(1);
+  if(e.target.id==='png2') descargar(2);
+});
+[['o-est','est'],['o-ins','ins'],['o-fra','fra']].forEach(([el,k])=>$('#'+el).addEventListener('change',e=>{ OPC[k]=e.target.checked; guardar(); actualizar(); }));
+
+async function cargarEstrellas(){ try{ const r=await fetch(URL_DOC,{cache:'no-store'}); if(!r.ok) throw 0; const j=await r.json(); const o=JSON.parse(j.fields.d.stringValue);
+  const m={}; if(o&&o.clas&&o.clas.vis) (o.clas.filas||[]).forEach(f=>{ m[f.id]=f.tot; }); return o&&o.clas&&o.clas.vis?m:{}; }catch(e){ return null; } }
+
+async function iniciar(){
+  const q=new URLSearchParams(location.search);
+  try{ const r=await fetch('insignias/insignias.json',{cache:'no-store'}); D=await r.json(); }
+  catch(e){ $('#sel').innerHTML='<p class="mini">No pude abrir la lista de concursantes. Revisa tu conexión y recarga la página.</p>'; return; }
+  // modo render: ?render=a&pj=robert dibuja solo la base (sprite, nombre y frase) para tools/gen-firmas.py
+  if(q.get('render')&&TAM[q.get('render')]&&D.concursantes[q.get('pj')]){ document.body.classList.add('render');
+    try{ await dibujar($('#lienzo-render'),q.get('pj'),q.get('render'),{est:false,ins:false,fra:true},0,Number(q.get('x'))||1); document.title='listo'; }
+    catch(e){ document.title='error'; } return; }
+  pintarSel();
+  EST=await cargarEstrellas(); pintarSel(); actualizar();
+}
+iniciar();
+</script>
+</body>
+</html>
