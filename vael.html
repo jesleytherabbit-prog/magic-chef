@@ -36,7 +36,8 @@ p{margin:0 0 9px}
 .pick:hover,.pick:focus-visible{border-color:var(--sage);transform:translateY(-2px);outline:none}
 .pick img.f{width:66px;height:82px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px}
 .pick b{display:block;font-size:16px;line-height:1.15;color:var(--forest)}
-.pick .ic{position:absolute;top:4px;right:4px;width:26px;height:26px;image-rendering:pixelated}
+.pick .ic{position:absolute;top:2px;right:2px;width:30px;height:30px;image-rendering:pixelated;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.sinlimpiar .pick .ic,.sinlimpiar .duo .mid img,.sinlimpiar .meter img{mix-blend-mode:multiply}
 /* tu invernadero */
 .duo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .duo .ph{width:130px;height:160px;object-fit:cover;border-radius:12px;border:3px solid var(--sage);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--rose)}
@@ -48,7 +49,7 @@ p{margin:0 0 9px}
 .score .n{font-family:'Great Vibes',cursive;font-size:64px;line-height:1;color:var(--rose)}
 .score .of{font-size:19px;color:var(--forest)}
 .meter{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px auto 4px;max-width:560px}
-.meter img{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);image-rendering:pixelated;filter:grayscale(1) opacity(.28);transition:filter .4s}
+.meter img{width:44px;height:44px;padding:3px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);image-rendering:pixelated;filter:grayscale(1) opacity(.28);transition:filter .4s}
 .meter img.on{filter:none;border-color:var(--sage)}.meter.ro img.on{border-color:var(--rose)}
 .deco{display:block;margin:14px auto 0;width:100%;max-width:520px;image-rendering:pixelated}
 .etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
@@ -129,5 +130,15 @@ async function ciclo(primera){
     else if(o.at!==AT||primera){ AT=o.at; DATA=o.vael; pintar(); }
     $('#pie').textContent=o&&o.at?'Datos de '+new Date(o.at).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   }catch(e){ if(!DATA) espera('No pude llegar al invernadero','Revisa tu conexión: lo intento de nuevo en unos segundos.'); } }
-ciclo(true); setInterval(()=>ciclo(false),45000);
+// los iconos traen fondo crema: se lo quito en el navegador (relleno desde los bordes), así quedan limpios sobre las fotos
+function sinFondo(src){ return new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous';
+  im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(im,0,0);
+      const d=x.getImageData(0,0,W,H),p=d.data,r0=p[0],g0=p[1],b0=p[2],TOL=60,seen=new Uint8Array(W*H),st=[];
+      for(let i=0;i<W;i++) st.push(i,(H-1)*W+i); for(let j=0;j<H;j++) st.push(j*W,j*W+W-1);
+      while(st.length){ const k=st.pop(); if(seen[k]) continue; seen[k]=1; const o=k*4;
+        if(p[o+3]>0&&Math.abs(p[o]-r0)+Math.abs(p[o+1]-g0)+Math.abs(p[o+2]-b0)>TOL) continue; p[o+3]=0; const xx=k%W;
+        if(xx>0) st.push(k-1); if(xx<W-1) st.push(k+1); if(k>=W) st.push(k-W); if(k<W*(H-1)) st.push(k+W); }
+      x.putImageData(d,0,0); res(c.toDataURL('image/png')); }catch(e){ document.body.classList.add('sinlimpiar'); res(src); } };
+  im.onerror=()=>{ document.body.classList.add('sinlimpiar'); res(src); }; im.src=src; }); }
+Promise.all([sinFondo(IMG.hoja),sinFondo(IMG.corazon)]).then(([h,c])=>{ IMG.hoja=h; IMG.corazon=c; }).finally(()=>{ ciclo(true); setInterval(()=>ciclo(false),45000); });
 </script></body></html>
