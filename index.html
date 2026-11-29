@@ -983,7 +983,7 @@ function platosHay(){ return Object.keys(RONDAS).some(r=>S.platos?.[r]?.pub&&PJS
 // Viven en otro documento de la nube. Mientras estén ocultas, ese documento no lleva ningún dato: solo {vis:false}.
 const DOC_PAG='MC-MAGICCHEF-PAGINAS';
 const PG_URL={fogon:'https://jesleytherabbit-prog.github.io/magic-chef/fogon.html',clas:'https://jesleytherabbit-prog.github.io/magic-chef/clasificacion.html',truck:'https://jesleytherabbit-prog.github.io/magic-chef/foodtruck.html',vael:'https://jesleytherabbit-prog.github.io/magic-chef/vael.html'};
-function pgDef(){ return {fogon:{vis:false,ronda:'R1',titulo:'La cocción',sub:'',fases:{base:true,toque:true,pres:false},rolls:{base:{at:'Voluntad',hab:'Arte (Cocina)'},toque:{at:'Destreza',hab:'Latrocinio'},pres:{at:'Voluntad',hab:'Arte/Artesanía'}}},clas:{vis:false,rondas:{}},truck:{vis:false},vael:{vis:false}}; }
+function pgDef(){ return {fogon:{vis:false,ronda:'R1',titulo:'La cocción',sub:'',fases:{base:true,toque:true,pres:false},rolls:{base:{at:'Voluntad',hab:'Arte (Cocina)'},toque:{at:'Destreza',hab:'Latrocinio'},pres:{at:'Voluntad',hab:'Arte/Artesanía'}}},clas:{vis:false,rondas:{}},truck:{vis:false},vael:{oculto:false}}; }
 function pgNorm(x){ const d=pgDef(); x=x||{}; const f=x.fogon||{}; if(f.rolls&&f.rolls.pres&&f.rolls.pres.hab==='Estilo') f.rolls.pres={at:'Voluntad',hab:'Arte/Artesanía'}; // la Presentación pasó a Arte/Artesanía (17/11); Estilo es del Rescate
   return {fogon:Object.assign(d.fogon,f,{fases:Object.assign(d.fogon.fases,f.fases||{}),rolls:Object.assign(d.fogon.rolls,f.rolls||{})}),clas:Object.assign(d.clas,x.clas||{},{rondas:Object.assign({},(x.clas||{}).rondas||{})}),truck:Object.assign(d.truck,x.truck||{}),vael:Object.assign(d.vael,x.vael||{})}; }
 const PG_JUEZ={base:'vael',toque:'pommeroy',pres:'tuck'};
@@ -1046,7 +1046,7 @@ function paginasPublico(){ pgAuto(); const out={v:1,at:Date.now(),fogon:{vis:fal
   if(S.pg.fogon.vis&&(pgFases().length||(S.pg.fogon.ronda==='R2'&&r2()))) out.fogon=pgFogon();
   if(S.pg.clas.vis) out.clas=pgClas();
   if(S.pg.truck.vis&&r2()&&S.r2pub) out.truck=pgTruck();
-  if(S.pg.vael&&S.pg.vael.vis) out.vael=pgVael();
+  if(!(S.pg.vael&&S.pg.vael.oculto)&&Object.keys(vaelX().j).length) out.vael=pgVael(); // el Invernadero se publica solo en cuanto hay jugadas cargadas
   return out; }
 function vPaginas(){ const g=S.pg.fogon, c=S.pg.clas, rd=g.ronda, D=RONDAS[rd].d; const habs=SKN.concat(['Arte (Cocina)','Arte/Artesanía']);
   const lock=(on,idb,tOn,tOff,dOn,dOff)=>`<div class="dp-lock ${on?'on':''}"><span><b>${on?tOn:tOff}</b> · ${on?dOn:dOff}</span><button class="btn ${on?'':'primary'}" id="${idb}">${on?'Volver a ocultar':'Publicar'}</button></div>`;
@@ -1074,9 +1074,9 @@ function vPaginas(){ const g=S.pg.fogon, c=S.pg.clas, rd=g.ronda, D=RONDAS[rd].d
     ${S.pg.truck.vis&&!(r2()&&S.r2pub)?'<p class="mini" style="color:var(--bad)">Carga la ronda 2 y publica las parejas: sin eso la página sigue oculta.</p>':''}
     ${enlace(PG_URL.truck)}</div>
    <div class="panel" style="margin-top:18px"><div class="eyebrow">Desde el Turno 8</div><h2>Página del Invernadero de Vael</h2>
-    <p class="sub">Cada concursante elige su nombre y ve su camino, sus Brotes, la etapa en la que está y el historial de sus jugadas, con el resultado de cada tirada. Sale de lo que cargues en el tracker (pestaña del Turno), así que se actualiza sola cuando guardas. Quien abra la página puede cambiar de nombre y ver a los demás, igual que en el Fogón.</p>
-    ${lock(S.pg.vael.vis,'pgVael','Invernadero publicado','Invernadero oculto','Los concursantes ya pueden abrir la página.','Nadie puede ver nada todavía.')}
-    ${enlace(PG_URL.vael)}</div>
+    <p class="sub">Cada concursante elige su nombre y ve su camino, sus Brotes, la etapa en la que está y el historial de sus jugadas, con el resultado de cada tirada. Sale de lo que cargues en el Invernadero del Turno y se publica sola en cuanto hay jugadas: no tienes que activar nada. Quien abra la página puede cambiar de nombre y ver a los demás, igual que en el Fogón.</p>
+    ${(()=>{ const on=!S.pg.vael.oculto, n=Object.keys(vaelX().j).length; return `<div class="dp-lock ${on&&n?'on':''}"><span><b>${!on?'Invernadero oculto':n?'Invernadero publicado':'Esperando jugadas'}</b> · ${!on?'Nadie puede ver nada todavía.':n?'Se publica solo con lo que cargas en el Turno.':'En cuanto cargues la primera jugada, se publica solo.'}</span><button class="btn ${on?'':'primary'}" id="pgVael">${on?'Ocultar':'Publicar'}</button></div>`; })()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><a class="btn" href="${PG_URL.vael}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Abrir la página</a><button class="btn" data-pgcopy="${PG_URL.vael}">Copiar enlace</button><button class="btn" id="pgVaelSync">Actualizar ahora</button></div></div>
    <div class="panel" style="margin-top:18px"><div class="eyebrow">Después de cada veredicto</div><h2>Clasificación pública</h2>
     <p class="sub">Pizarra con las Estrellas, que sube y baja puestos con animación. Solo cuenta las rondas que marques abajo.</p>
     ${lock(c.vis,'pgClas','Clasificación publicada','Clasificación oculta','Se ven las rondas marcadas.','Nadie puede ver nada todavía.')}
@@ -2112,7 +2112,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.plpub){ const P=pl(b.dataset.plpub); P.pub=!P.pub; save(); render(); toast(P.pub?'Platos publicados':'Platos ocultos'); return; }
   if(b.id==='pgFog'){ S.pg.fogon.vis=!S.pg.fogon.vis; save(); render(); toast(S.pg.fogon.vis?'Fogón publicado':'Fogón oculto'); return; }
   if(b.id==='pgTruck'){ S.pg.truck.vis=!S.pg.truck.vis; save(); render(); toast(S.pg.truck.vis?'Food Truck publicado':'Food Truck oculto'); return; }
-  if(b.id==='pgVael'){ S.pg.vael.vis=!S.pg.vael.vis; save(); render(); toast(S.pg.vael.vis?'Invernadero publicado':'Invernadero oculto'); return; }
+  if(b.id==='pgVael'){ S.pg.vael.oculto=!S.pg.vael.oculto; save(); render(); toast(S.pg.vael.oculto?'Invernadero oculto':'Invernadero publicado'); return; }
+  if(b.id==='pgVaelSync'){ save(); if(CLOUD.ready) cloudSave(); toast('Invernadero enviado a la página'); return; }
   if(b.id==='pgClas'){ S.pg.clas.vis=!S.pg.clas.vis; save(); render(); toast(S.pg.clas.vis?'Clasificación publicada':'Clasificación oculta'); return; }
   if(b.dataset.pgcopy){ copy(b.dataset.pgcopy); return; }
   if(b.id==='r2pub'){ S.r2pub=!S.r2pub; if(!S.r2pub) S.r2res=false; save(); render(); toast(S.r2pub?'Parejas publicadas':'Ronda 2 oculta'); return; }
