@@ -982,10 +982,10 @@ function platosHay(){ return Object.keys(RONDAS).some(r=>S.platos?.[r]?.pub&&PJS
 // ---------------------------------------------------------------- páginas públicas (Fogón y Clasificación)
 // Viven en otro documento de la nube. Mientras estén ocultas, ese documento no lleva ningún dato: solo {vis:false}.
 const DOC_PAG='MC-MAGICCHEF-PAGINAS';
-const PG_URL={fogon:'https://jesleytherabbit-prog.github.io/magic-chef/fogon.html',clas:'https://jesleytherabbit-prog.github.io/magic-chef/clasificacion.html',truck:'https://jesleytherabbit-prog.github.io/magic-chef/foodtruck.html'};
-function pgDef(){ return {fogon:{vis:false,ronda:'R1',titulo:'La cocción',sub:'',fases:{base:true,toque:true,pres:false},rolls:{base:{at:'Voluntad',hab:'Arte (Cocina)'},toque:{at:'Destreza',hab:'Latrocinio'},pres:{at:'Voluntad',hab:'Arte/Artesanía'}}},clas:{vis:false,rondas:{}},truck:{vis:false}}; }
+const PG_URL={fogon:'https://jesleytherabbit-prog.github.io/magic-chef/fogon.html',clas:'https://jesleytherabbit-prog.github.io/magic-chef/clasificacion.html',truck:'https://jesleytherabbit-prog.github.io/magic-chef/foodtruck.html',vael:'https://jesleytherabbit-prog.github.io/magic-chef/vael.html'};
+function pgDef(){ return {fogon:{vis:false,ronda:'R1',titulo:'La cocción',sub:'',fases:{base:true,toque:true,pres:false},rolls:{base:{at:'Voluntad',hab:'Arte (Cocina)'},toque:{at:'Destreza',hab:'Latrocinio'},pres:{at:'Voluntad',hab:'Arte/Artesanía'}}},clas:{vis:false,rondas:{}},truck:{vis:false},vael:{vis:false}}; }
 function pgNorm(x){ const d=pgDef(); x=x||{}; const f=x.fogon||{}; if(f.rolls&&f.rolls.pres&&f.rolls.pres.hab==='Estilo') f.rolls.pres={at:'Voluntad',hab:'Arte/Artesanía'}; // la Presentación pasó a Arte/Artesanía (17/11); Estilo es del Rescate
-  return {fogon:Object.assign(d.fogon,f,{fases:Object.assign(d.fogon.fases,f.fases||{}),rolls:Object.assign(d.fogon.rolls,f.rolls||{})}),clas:Object.assign(d.clas,x.clas||{},{rondas:Object.assign({},(x.clas||{}).rondas||{})}),truck:Object.assign(d.truck,x.truck||{})}; }
+  return {fogon:Object.assign(d.fogon,f,{fases:Object.assign(d.fogon.fases,f.fases||{}),rolls:Object.assign(d.fogon.rolls,f.rolls||{})}),clas:Object.assign(d.clas,x.clas||{},{rondas:Object.assign({},(x.clas||{}).rondas||{})}),truck:Object.assign(d.truck,x.truck||{}),vael:Object.assign(d.vael,x.vael||{})}; }
 const PG_JUEZ={base:'vael',toque:'pommeroy',pres:'tuck'};
 function pgFases(){ return ['base','toque','pres'].filter(k=>S.pg.fogon.fases[k]); }
 function pgTxt(m){ // lo que el concursante ve de cada modificador: nunca dice si un rumor era falso
@@ -1035,11 +1035,18 @@ function pgTruck(){ const R=r2(); const vis=!!S.r2res; const gan=vis?r2Ganadores
     const m=id=>id&&BY[id]?{id,n:r2Nom(id),img:pgImg(id)}:null;
     return {i:i+1,truck:tr?tr.n:0,a:m(p.a),b:m(p.b),tir,cli:vis?c.cli:null,st:vis?c.st:null,gana:gan.includes(i)}; });
   return {vis:true,titulo:R.titulo||'Ronda 2',unidad:R.unidad||'Food truck',res:vis,trucks,pares}; }
+function pgVael(){ const V=vaelX(); const ts=Object.keys(V.j).map(Number).sort((a,c)=>a-c);
+  const filas=PJS.map(p=>{ let b=0; const hist=[]; ts.forEach(t=>{ const j=(V.j[t]||{})[p.id]; const c=vaelCalc(p.id,t); if(!j||!c) return; const op=VAEL_OP[j.tipo];
+      if(c.pend){ hist.push({t,k:j.tipo,n:op.n,pend:1}); return; }
+      b=Math.max(0,Math.min(10,b+c.d)); const h={t,k:j.tipo,n:op.n,d:c.d,b}; if(c.total!=null){ h.total=c.total; h.dif=op.dif; h.ge=c.g.ge; h.pasa=c.g.pasa?1:0; } else if(c.txt) h.txt=c.txt; hist.push(h); });
+    return {id:p.id,n:p.nombre,img:pgImg(p.id),cam:(V.pj[p.id]||{}).camino||'',b,etapa:vaelEtapa(b),hist}; });
+  return {vis:true,filas}; }
 function pgAuto(){ const g=S.pg&&S.pg.fogon; if(g&&g.tTurno!==S.turno&&planDe(S.turno)) planAplicar(S.turno); } // al cambiar de turno, el Fogón toma solo las fases y el título del plan
-function paginasPublico(){ pgAuto(); const out={v:1,at:Date.now(),fogon:{vis:false},clas:{vis:false},truck:{vis:false}};
+function paginasPublico(){ pgAuto(); const out={v:1,at:Date.now(),fogon:{vis:false},clas:{vis:false},truck:{vis:false},vael:{vis:false}};
   if(S.pg.fogon.vis&&(pgFases().length||(S.pg.fogon.ronda==='R2'&&r2()))) out.fogon=pgFogon();
   if(S.pg.clas.vis) out.clas=pgClas();
   if(S.pg.truck.vis&&r2()&&S.r2pub) out.truck=pgTruck();
+  if(S.pg.vael&&S.pg.vael.vis) out.vael=pgVael();
   return out; }
 function vPaginas(){ const g=S.pg.fogon, c=S.pg.clas, rd=g.ronda, D=RONDAS[rd].d; const habs=SKN.concat(['Arte (Cocina)','Arte/Artesanía']);
   const lock=(on,idb,tOn,tOff,dOn,dOff)=>`<div class="dp-lock ${on?'on':''}"><span><b>${on?tOn:tOff}</b> · ${on?dOn:dOff}</span><button class="btn ${on?'':'primary'}" id="${idb}">${on?'Volver a ocultar':'Publicar'}</button></div>`;
@@ -1066,6 +1073,10 @@ function vPaginas(){ const g=S.pg.fogon, c=S.pg.clas, rd=g.ronda, D=RONDAS[rd].d
     ${lock(S.pg.truck.vis,'pgTruck','Food Truck publicado','Food Truck oculto','Los concursantes ya pueden abrir la página.','Nadie puede ver nada todavía.')}
     ${S.pg.truck.vis&&!(r2()&&S.r2pub)?'<p class="mini" style="color:var(--bad)">Carga la ronda 2 y publica las parejas: sin eso la página sigue oculta.</p>':''}
     ${enlace(PG_URL.truck)}</div>
+   <div class="panel" style="margin-top:18px"><div class="eyebrow">Desde el Turno 8</div><h2>Página del Invernadero de Vael</h2>
+    <p class="sub">Cada concursante elige su nombre y ve su camino, sus Brotes, la etapa en la que está y el historial de sus jugadas, con el resultado de cada tirada. Sale de lo que cargues en el tracker (pestaña del Turno), así que se actualiza sola cuando guardas. Quien abra la página puede cambiar de nombre y ver a los demás, igual que en el Fogón.</p>
+    ${lock(S.pg.vael.vis,'pgVael','Invernadero publicado','Invernadero oculto','Los concursantes ya pueden abrir la página.','Nadie puede ver nada todavía.')}
+    ${enlace(PG_URL.vael)}</div>
    <div class="panel" style="margin-top:18px"><div class="eyebrow">Después de cada veredicto</div><h2>Clasificación pública</h2>
     <p class="sub">Pizarra con las Estrellas, que sube y baja puestos con animación. Solo cuenta las rondas que marques abajo.</p>
     ${lock(c.vis,'pgClas','Clasificación publicada','Clasificación oculta','Se ven las rondas marcadas.','Nadie puede ver nada todavía.')}
@@ -2101,6 +2112,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.plpub){ const P=pl(b.dataset.plpub); P.pub=!P.pub; save(); render(); toast(P.pub?'Platos publicados':'Platos ocultos'); return; }
   if(b.id==='pgFog'){ S.pg.fogon.vis=!S.pg.fogon.vis; save(); render(); toast(S.pg.fogon.vis?'Fogón publicado':'Fogón oculto'); return; }
   if(b.id==='pgTruck'){ S.pg.truck.vis=!S.pg.truck.vis; save(); render(); toast(S.pg.truck.vis?'Food Truck publicado':'Food Truck oculto'); return; }
+  if(b.id==='pgVael'){ S.pg.vael.vis=!S.pg.vael.vis; save(); render(); toast(S.pg.vael.vis?'Invernadero publicado':'Invernadero oculto'); return; }
   if(b.id==='pgClas'){ S.pg.clas.vis=!S.pg.clas.vis; save(); render(); toast(S.pg.clas.vis?'Clasificación publicada':'Clasificación oculta'); return; }
   if(b.dataset.pgcopy){ copy(b.dataset.pgcopy); return; }
   if(b.id==='r2pub'){ S.r2pub=!S.r2pub; if(!S.r2pub) S.r2res=false; save(); render(); toast(S.r2pub?'Parejas publicadas':'Ronda 2 oculta'); return; }
