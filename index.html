@@ -411,13 +411,16 @@ table.work.r2-t th[scope=row]{background:var(--card);color:inherit;font-family:i
 .pl-card input{width:100%;margin-top:6px;font-size:14px}
 
 /* ---------- Índice (vista de jugadores) ---------- */
-.ix-hero{position:relative;overflow:hidden;background:var(--walnut,#2a1d14);color:var(--on-dark,#F3E6CF);border:1px solid var(--gold);border-radius:14px;padding:26px 24px 22px;text-align:center}
+.ix-hero{position:relative;overflow:hidden;background:linear-gradient(rgba(28,20,14,.35),rgba(28,20,14,.55)),radial-gradient(ellipse at center,rgba(28,20,14,.55),rgba(28,20,14,0) 70%),var(--ix-banner,none) center/cover no-repeat,var(--walnut,#2a1d14);image-rendering:pixelated;color:var(--on-dark,#F3E6CF);border:1px solid var(--gold);border-radius:14px;padding:26px 24px 22px;text-align:center}
 .ix-hero:before,.ix-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;border:1px solid rgba(212,175,106,.25);top:-120px;left:-80px}
 .ix-hero:after{top:auto;left:auto;bottom:-140px;right:-60px}
 .ix-hero .eyebrow{color:var(--gold-soft)}
 .ix-hero h2{font-size:30px;color:var(--gold-soft);margin:6px 0 2px}
 .ix-script{font-family:var(--script);font-size:30px;color:var(--gold);line-height:1;margin:2px 0 10px}
-.ix-hero p{max-width:560px;margin:0 auto;color:#D9C9AE;font-style:italic}
+.ix-hero p{max-width:560px;margin:0 auto;color:#EDE0C8;font-style:italic;text-shadow:0 1px 3px #000}
+.ix-hero h2,.ix-hero .ix-script,.ix-hero .eyebrow{text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.ix-now{backdrop-filter:blur(2px);background:rgba(28,20,14,.55)!important}
+.ix-card .ix-ic img.px[data-ck]{padding:2px}
 .ix-now{display:flex;align-items:center;gap:16px;margin:18px auto 0;max-width:600px;text-align:left;background:rgba(243,230,207,.07);border:1px solid rgba(212,175,106,.45);border-radius:12px;padding:12px 16px;text-decoration:none;color:inherit;transition:transform .2s,background .2s}
 .ix-now:hover{transform:translateY(-2px);background:rgba(243,230,207,.12)}
 .ix-now .ix-med{flex:0 0 auto}
@@ -2135,9 +2138,24 @@ const IX_SVG={
  pergamino:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h15a3 3 0 0 1 3 3v1h-5M9 5a3 3 0 0 0-3 3v16a3 3 0 0 1-3 3h16a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3"/><path d="M10 12h8M10 16h8M10 20h5"/></svg>',
  corazon:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27S4 19.5 4 11.5A6 6 0 0 1 16 9a6 6 0 0 1 12 2.5C28 19.5 16 27 16 27z"/></svg>'};
 let IDX_F='todo';
+const IX_IMG={gorro:'https://i.imgur.com/Vit72vk.png',olla:'https://i.imgur.com/9gJxIhE.png',podio:'https://i.imgur.com/jubGo4t.png',pergamino:'https://i.imgur.com/ahoYcGJ.png',libro:'https://i.imgur.com/UZeB6RA.png',corazon:'https://i.imgur.com/wdY4XDd.png',maceta:'https://i.imgur.com/CXhUozt.png'};
+const IX_BANNER='https://i.imgur.com/vmGpNRx.png';
+// los iconos vienen con fondo verde croma: se lo quito en el navegador (relleno desde los bordes) y guardo el resultado
+const CK={};
+function ckLimpia(src){ return new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous';
+  im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(im,0,0);
+      const d=x.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),st=[]; const verde=o=>p[o+1]>90&&p[o+1]-Math.max(p[o],p[o+2])>55;
+      for(let i=0;i<W;i++) st.push(i,(H-1)*W+i); for(let j=0;j<H;j++) st.push(j*W,j*W+W-1);
+      while(st.length){ const k=st.pop(); if(seen[k]) continue; seen[k]=1; const o=k*4; if(!verde(o)) continue; p[o+3]=0; const xx=k%W;
+        if(xx>0) st.push(k-1); if(xx<W-1) st.push(k+1); if(k>=W) st.push(k-W); if(k<W*(H-1)) st.push(k+W); }
+      for(let k=0;k<W*H;k++){ const o=k*4; if(!p[o+3]) continue; const xx=k%W; const borde=(xx>0&&!p[o-1])||(xx<W-1&&!p[o+7])||(k>=W&&!p[o-4*W+3])||(k<W*(H-1)&&!p[o+4*W+3]);
+        if(borde&&p[o+1]>Math.max(p[o],p[o+2])) p[o+1]=Math.max(p[o],p[o+2]); } // quita el halo verde del contorno
+      x.putImageData(d,0,0); res(c.toDataURL('image/png')); }catch(e){ res(null); } };
+  im.onerror=()=>res(null); im.src=src; }); }
+function ckRun(){ document.querySelectorAll('img[data-ck]:not([data-ckp])').forEach(img=>{ const src=img.getAttribute('src'); if(!src||src.startsWith('data:')) return; img.dataset.ckp=1; if(CK[src]){ img.src=CK[src]; return; } ckLimpia(src).then(u=>{ if(u){ CK[src]=u; img.src=u; } }); }); }
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-goto]'); if(!a) return; e.preventDefault(); S.tabJ=a.dataset.goto; render(); window.scrollTo({top:0}); });
 function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=>typeof t.n==='number'&&t.n<=now).pop()||IDX_TURNOS[IDX_TURNOS.length-1];
-  const ic=(k,img,px)=>`<div class="ix-ic">${img?`<img alt="" class="${px?'px':''}" src="${img}">`:IX_SVG[k]}</div>`;
+  const ic=(k,img,px)=>`<div class="ix-ic">${img?`<img alt="" class="${px?'px':''}" src="${img}">`:IX_IMG[k]?`<img alt="" class="px" data-ck="1" src="${CK[IX_IMG[k]]||IX_IMG[k]}">`:IX_SVG[k]}</div>`; setTimeout(ckRun,0);
   const card=(href,icono,t,d,cta,ext)=>`<a class="ix-card" href="${href}" ${ext?'target="_blank" rel="noopener"':''}>${icono}<b>${t}</b><span>${d}</span><em>${cta} &rsaquo;</em></a>`;
   const B='https://jesleytherabbit-prog.github.io/magic-chef/';
   const paginas=[
@@ -2149,14 +2167,14 @@ function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=
     card(B+'vael.html',ic('','https://i.imgur.com/kpcQR4h.jpeg'),'El Invernadero de Vael','Tus Brotes, tu etapa y tu historial con la profesora.','Abrir',1)].join('');
   const hilos=[
     card(FORO+'t37945-magic-chef-organizacion',ic('pergamino'),'Organización','Reglas, dudas y avisos del concurso.','Ir al foro',1),
-    card(FORO+'t37945p45-magic-chef-organizacion#741979',ic('','insignias/la-tierra-recuerda.png',1),'Las reglas del Invernadero','Cómo se ganan (y se pierden) los Brotes de Vael.','Ir al foro',1),
+    card(FORO+'t37945p45-magic-chef-organizacion#741979',ic('maceta'),'Las reglas del Invernadero','Cómo se ganan (y se pierden) los Brotes de Vael.','Ir al foro',1),
     card(FORO+'t37977-magic-chef-2034-el-recetario-oficial',ic('libro'),'El Recetario Oficial','Las recetas de esta edición, una por concursante.','Ir al foro',1),
     card(FORO+'t38011-corazon-de-bruja-edicion-magic-chef',ic('corazon'),'Corazón de Bruja','La revista que llega antes que el chisme.','Ir al foro',1)].join('');
   const chips=[['todo','Todo'],...Object.entries(IDX_GRUPOS).map(([k,v])=>[k,v.split(' · ')[0]])].map(([k,n])=>`<button data-idxf="${k}" aria-pressed="${IDX_F===k}">${n}</button>`).join('');
   let tl='', g0='';
   IDX_TURNOS.filter(t=>IDX_F==='todo'||t.g===IDX_F).forEach(t=>{ if(t.g!==g0){ g0=t.g; tl+=`<div class="ix-grp">${IDX_GRUPOS[t.g]}</div>`; }
     const es=t===ult; tl+=`<a class="ix-t ${es?'now':''}" href="${FORO+t.u}" target="_blank" rel="noopener"><div class="ix-med"><div><small>${t.lab?'PRÓL.':'TURNO'}</small>${t.n}</div></div><div class="ix-body">${es?'<span class="ix-tag"><span class="ix-pulse"></span>En curso</span>':''}<b>${esc(t.t)}</b><span>${esc(t.d)}</span></div></a>`; });
-  return `<section class="view"><div class="ix-hero"><div class="eyebrow">Sabores del Mundo Mágico</div><h2>El índice del concurso</h2><div class="ix-script">todo a mano, nada se pierde</div><p>Las páginas, los turnos y los hilos de Magic Chef en un solo sitio. Todo se abre en una pestaña nueva.</p>
+  return `<section class="view"><div class="ix-hero" style="--ix-banner:url(${IX_BANNER})"><div class="eyebrow">Sabores del Mundo Mágico</div><h2>El índice del concurso</h2><div class="ix-script">todo a mano, nada se pierde</div><p>Las páginas, los turnos y los hilos de Magic Chef en un solo sitio. Todo se abre en una pestaña nueva.</p>
      <a class="ix-now" href="${FORO+ult.u}" target="_blank" rel="noopener"><div class="ix-med"><div><small>TURNO</small>${ult.n}</div></div><div><b>${esc(ult.t)}</b><span>${esc(ult.d)}</span></div><i><span class="ix-pulse"></span>Ir al turno</i></a></div>
     <div class="ix-sec"><h3>Las páginas</h3></div><div class="ix-pages">${paginas}</div>
     <div class="ix-sec"><h3>Los turnos</h3></div><div class="ix-chips">${chips}</div><div class="ix-tl">${tl}</div>
