@@ -121,7 +121,7 @@ function pintar(){ if(!DATA) return; const F=DATA.filas;
     <div class="etapas">${ETAPAS.map((x,i)=>`<div class="et ${i===e?'now':i<e?'done':''}"><b>${x.n}</b><span>${x.r} Brotes</span></div>`).join('')}</div>
     ${jug?`<p class="quote">"${esc(ETAPAS[e].q)}"</p><div class="sign">Ingrid Vael</div>`:''}
     ${jug?`<div class="sec">Tu historial</div><div class="table"><div class="row h"><div>Turno</div><div>Jugada</div><div style="text-align:right">Brotes</div></div>${f.hist.map(fila).join('')}</div>`:''}
-    <p class="quote foot">En Koldovstoretz decimos que todo lo que vale la pena crece despacio.</p>`;
+    <p class="quote foot">"El amor y la amistad son como las plantas: hay que cuidarlos, regarlos y estar atento a cómo crecen."</p>`;
   $('#cambiar').onclick=()=>{ YO=null; try{ localStorage.removeItem(LS); }catch(e){} pintar(); }; }
 async function ciclo(primera){
   try{ const o=await cargar();
