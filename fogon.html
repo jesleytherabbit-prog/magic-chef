@@ -248,13 +248,14 @@ function rescDe(p){ if(p.resc) return p.resc; return (DATA&&DATA.tipo!=='r2'&&(D
 function rescRes(p,id){ const r=rescDe(p); if(!r) return null; const s=st(id,'resc'); const mod=(s.mod!==undefined&&s.mod!=='')?Number(s.mod):(Number(r.mod)||0); const otros=Number(s.otros)||0;
   const ext=Math.min(7,(Number(r.conf)||0)+otros); const dado=(s.dado===undefined||s.dado==='')?null:Number(s.dado); const o={mod,otros,ext,dado,conf:Number(r.conf)||0};
   if(dado==null) return o; o.total=mod+dado+ext; o.g=grados(o.total,9); o.est=o.g.pasa?(o.g.ge>=1?2:1):0; return o; }
+function arcList(s){ const seen=new Set(), L=[]; String((s&&s.arc)||'').split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).forEach(x=>{ const k=x.toLowerCase(); if(!seen.has(k)){ seen.add(k); L.push(x); } }); return L; }
 function calc(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k); const ar=arteDe(x,s); const base=(ar&&s.arte)?(Number(x.at)||0)+(Number(ar[1])||0):x.mod; const mod=(s.mod!==undefined&&s.mod!=='')?Number(s.mod):base;
   let suma=0; x.mods.forEach((m,i)=>{ if(infOff(p,id,m)) return; const on=(s.off&&(i in s.off))?s.off[i]:m.on; if(on) suma+=m.v; });
   const nl=nLocal(p,id,fz.k); const rm=cmpMods(p,id,fz.k).concat(nl.m.filter(m=>m.v>0)); rm.forEach(m=>{ suma+=m.v; }); const ef=evEf(p,id,fz.k); suma+=ef.m;
   const nNeg=nl.m.filter(m=>m.v<0); nNeg.forEach(m=>rm.push(m)); const neg=nNeg.reduce((a,m)=>a+m.v,0); const dif=Math.max(fz.dif,nl.dif);
-  const otros=Number(s.otros)||0; const raw=suma+x.extra+otros; const ext=Math.min(7,raw)+neg;
+  const otros=Number(s.otros)||0; const arcs=arcList(s), arcN=Math.min(3,arcs.length); const raw=suma+x.extra+otros+arcN; const ext=Math.min(7,raw)+neg;
   const dado=(s.dado===undefined||s.dado==='')?null:Number(s.dado);
-  const o={mod,suma,otros,raw,ext,tope:raw>7,dado,rm,evM:ef.m,evG:ef.g,dif};
+  const o={mod,suma,otros,arcs,arcN,raw,ext,tope:raw>7,dado,rm,evM:ef.m,evG:ef.g,dif};
   if(dado==null) return o;
   o.total=mod+dado+ext; o.g=grados(o.total,dif); o.est=o.g.pasa?Math.min(3,1+o.g.ge):0; if(ef.g&&o.est>0) o.est=Math.max(0,o.est-ef.g);
   if(ef.g&&o.g.pasa) o.g=Object.assign({},o.g,{ge:Math.max(0,o.g.ge-ef.g)}); // el imprevisto fallado quita el grado también en el texto y en los clientes
@@ -294,7 +295,7 @@ function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[
     if(c.dado==null){ t+=`[b]${fz.nombre}[/b] (${fz.juez}): falta el dado\n\n`; return; }
     const ms=x.mods.filter((m,i)=>{ if(infOff(p,id,m)) return false; const s=st(id,fz.k); return (s.off&&(i in s.off))?s.off[i]:m.on; }).map(m=>`${sg(m.v)} ${m.t}`);
     c.rm.forEach(m=>ms.push(`${sg(m.v)} ${m.t}`)); if(c.evM) ms.push(`${sg(c.evM)} imprevisto`);
-    if(x.extra) ms.push(`${sg(x.extra)} extra del máster`); if(c.otros) ms.push(`${sg(c.otros)} otros`);
+    if(x.extra) ms.push(`${sg(x.extra)} extra del máster`); if(c.arcN) ms.push(`${sg(c.arcN)} arcanos (${c.arcs.slice(0,3).join(', ')})`); if(c.otros) ms.push(`${sg(c.otros)} otros`);
     t+=`[b]${fz.nombre}[/b] (${fz.juez}): ${fz.at} + ${habDe(p,fz,id)} = ${c.mod}, dado ${c.dado}${c.ext?`, modificadores ${sg(c.ext)}${c.tope?' (tope +7)':''}`:''} = [b]${c.total}[/b] contra ${c.dif}\n`;
     if(c.evG&&c.est!=null) t+=`[i]El imprevisto quita un grado de éxito.[/i]\n`;
     if(ms.length) t+=`[i]${ms.join(' · ')}[/i]\n`;
@@ -320,7 +321,9 @@ function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
       ${x.arts&&x.arts.length?`<label class="c3">Tu Arte/Artesanía (la que puedas justificar en el post)<select data-in="${fz.k}|arte">${x.arts.map(a=>`<option value="${esc(a[0])}" ${(s.arte||x.arts[0][0])===a[0]?'selected':''}>${esc(a[0])} · +${a[1]}</option>`).join('')}</select></label>`:''}
       <label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="${fz.k}|mod" value="${s.mod??''}" placeholder="${(()=>{ const a=arteDe(x,s); return a&&s.arte?(Number(x.at)||0)+(Number(a[1])||0):x.mod; })()}"></label>
       <label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="${fz.k}|dado" value="${s.dado??''}" placeholder="1 a 10"></label>
-      <label class="c3">Otros (Cuchara de Oro, apoyos…)<input type="number" inputmode="numeric" data-in="${fz.k}|otros" value="${s.otros??''}" placeholder="0"></label></div>
+      <label class="c3">Arcanos que usas y no dan bonificador (hechizos, rituales o pociones; sepáralos con comas)<input type="text" data-in="${fz.k}|arc" value="${esc(s.arc||'')}" placeholder="Ej.: Calidum, Colovaria, poción de actividad" autocomplete="off"></label>
+      <div class="mini c3" id="arc-${fz.k}" style="margin:-2px 0 2px"></div>
+      <label class="c3">Otros (Cuchara de Oro, apoyos, arcanos que ya dan su propio bonificador…)<input type="number" inputmode="numeric" data-in="${fz.k}|otros" value="${s.otros??''}" placeholder="0"></label></div>
     <div class="mini" style="margin-top:6px">En tu ficha: ${esc(x.txt)}.${x.blanco?' <span class="aviso">Tu ficha tiene el atributo en blanco y cuenta 0: avísale a Hana.</span>':''}</div>
     <div style="margin-top:6px">${chips}<span id="dyn-${fz.k}">${dynChips(p,fz,id)}</span>${x.extra?`<span class="chip ${x.extra>0?'pos':'neg'}">${sg(x.extra)} extra de Hana</span>`:''}</div>
     <div class="res" id="res-${fz.k}" aria-live="polite"></div></div>`; }
@@ -338,7 +341,7 @@ function pintarExtras(id){ const p=DATA.pj[id];
 const ESTR_URL='https://i.imgur.com/xgYhAdJ.png', ESTR_BB='[img(30px,auto)]https://2img.net/i.imgur.com/xgYhAdJ.png[/img]';
 const ESTR_IMG=`<img class="estr-i" src="${ESTR_URL}" alt="★">`, ESTR_OFF=`<img class="estr-i off" src="${ESTR_URL}" alt="☆">`;
 function pintarRes(id){ const p=DATA.pj[id]; let suma=0, hay=false; const r2=DATA.tipo==='r2'; pintarExtras(id);
-  fasesDe(p).forEach(fz=>{ const c=calc(p,fz,id); const dy=$('#dyn-'+fz.k); if(dy) dy.innerHTML=dynChips(p,fz,id); const el=$('#res-'+fz.k); if(!el) return;
+  fasesDe(p).forEach(fz=>{ const c=calc(p,fz,id); const dy=$('#dyn-'+fz.k); if(dy) dy.innerHTML=dynChips(p,fz,id); const ah=$('#arc-'+fz.k); if(ah) ah.innerHTML=c.arcs.length?`<b>+${c.arcN}</b> por ${c.arcN} ${c.arcN>1?'arcanos':'arcano'}: ${c.arcs.slice(0,3).map(esc).join(', ')}.${c.arcs.length>3?' <span class="aviso">Solo cuentan 3: '+c.arcs.slice(3).map(esc).join(', ')+' no suma.</span>':''}`:'Sin arcanos: +0.'; const el=$('#res-'+fz.k); if(!el) return;
     if(c.dado==null){ el.className='res'; el.innerHTML=`<span class="mini">Escribe el dado que sacaste en el foro y te digo cómo te fue.</span>`; return; }
     hay=true; suma+=r2?c.cli:c.est; const g=c.g;
     const txt=g.pasa?(g.ge?`Superada con ${g.ge} ${g.ge>1?'grados':'grado'} de éxito`:'Superada'):(g.gf?`Fallada con ${g.gf} ${g.gf>1?'grados':'grado'} de fracaso`:'Fallada');
