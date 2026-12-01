@@ -134,8 +134,8 @@ function marcaCambio(){ $('#aviso').textContent=''; $('#aviso').className='msg';
 function datos(){ return {at:Date.now(),r:Object.assign({},R),c1:$('#c1').value.trim(),c2:$('#c2').value.trim()}; }
 function aplica(o){ R=Object.assign({},(o&&o.r)||{}); CATS.forEach(c=>pinta(c.k)); $('#c1').value=(o&&o.c1)||''; $('#c2').value=(o&&o.c2)||''; $('#n1').textContent=$('#c1').value.length; $('#n2').textContent=$('#c2').value.length; }
 
-async function leeDoc(){ const r=await fetch(URL_DOC+'?key='+FB.apiKey,{cache:'no-store'}); if(r.status===404) return {}; if(!r.ok) throw new Error(r.status); const j=await r.json(); const out={}; Object.entries(j.fields||{}).forEach(([k,v])=>{ if(!/^v[0-9a-f]{12}$/.test(k)||!v.stringValue) return; try{ out[k]=JSON.parse(v.stringValue); }catch(e){} }); return out; }
-async function guarda(o){ const u=URL_DOC+'?key='+FB.apiKey+'&updateMask.fieldPaths='+encodeURIComponent(campo()); const r=await fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{[campo()]:{stringValue:JSON.stringify(o)}}})}); if(!r.ok) throw new Error(r.status); }
+async function leeDoc(){ const r=await fetch(URL_DOC+'?key='+FB.apiKey,{cache:'no-store'}); if(r.status===404) return {}; if(!r.ok) throw new Error(r.status); const j=await r.json(); let all={}; try{ all=JSON.parse(((j.fields||{}).d||{}).stringValue||'{}')||{}; }catch(e){} const out={}; Object.entries(all).forEach(([k,v])=>{ if(/^v[0-9a-f]{12}$/.test(k)&&v&&typeof v==='object') out[k]=v; }); return out; }
+async function guarda(o){ const all=await leeDoc(); all[campo()]=o; const r=await fetch(URL_DOC+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{d:{stringValue:JSON.stringify(all)},at:{integerValue:String(Date.now())},v:{integerValue:'1'}}})}); if(!r.ok) throw new Error(r.status); }
 
 $('#enviar').addEventListener('click',async()=>{ const o=datos(); const hay=Object.keys(o.r).length||o.c1||o.c2; const av=$('#aviso');
   if(!hay){ av.textContent='Ponle nota a algo o escribe un comentario antes de enviar.'; av.className='msg err'; return; }
