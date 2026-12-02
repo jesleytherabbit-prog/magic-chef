@@ -506,8 +506,14 @@ const PJS=[
 // retirados: siguen en el tracker con lo ganado hasta ahora, pero en gris y sin contar como pendientes
 const INACT={elle:'Dejó la competencia en el Turno 9. Conserva lo ganado hasta entonces.'};
 PJS.forEach(p=>{ if(INACT[p.id]) p.inact=INACT[p.id]; });
+// incorporaciones tardías: el concursante existe en el tracker, pero no juega hasta esa ronda
+const ENTRA={mark:'R3'}; const ORD_R=['R1','R2','R3','R4','F'];
+function rondaAhora(){ const t=(typeof S!=='undefined'&&S)?S.turno:1; let r=null; try{ r=planDe(t)?.ronda; }catch(e){} return r||(S&&S.ronda)||'R1'; }
+function noEntro(p){ const r=ENTRA[p.id||p]; return !!r&&ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(r); }
+function fuera(p){ return !!p.inact||noEntro(p); } // no cuenta como pendiente ni sale en el Fogón
 // sustitutos: ocupan el lugar del retirado en su pareja de la Ronda 2 desde ese turno (las tiradas anteriores siguen siendo del retirado)
-const SUSTI={mark:{de:'elle',desde:9}}; const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
+// (vacío: Mark no reemplaza a Elle en la R2; entra solo desde la Ronda 3)
+const SUSTI={}; const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
 // puestos movidos por la máster: S.puestos = {id: nº}. Se aplica antes de cada render y ordena PJS por puesto.
 function aplicarPuestos(){ const M=(typeof S!=='undefined'&&S&&S.puestos)||{}; PJS.forEach(p=>{ p.puesto=M[p.id]||p.base; }); PJS.sort((a,b)=>a.puesto-b.puesto); }
 let SWAP={on:false,sel:null};
@@ -982,7 +988,7 @@ function vR2(){ const R=r2();
     <td><textarea data-r2c="${k}" data-k="menu" rows="2" style="width:230px">${esc(t.menu||'')}</textarea></td><td>${r2Img(t,40,'display:block;margin-bottom:4px')}<input type="text" data-r2c="${k}" data-k="img" value="${esc(t.img||'')}" placeholder="Link de imgur" style="width:150px"></td><td class="mini">${M.tom[t.n]?esc(r2Nom(R.pares[M.tom[t.n]-1].a)+' y '+r2Nom(R.pares[M.tom[t.n]-1].b)):'—'}</td></tr>`).join('');
   const tiradas=R.tiradas.map((t,k)=>`<tr><td><b>${esc(t.n)}</b></td><td><span class="mini">${esc(t.at)} +</span> <select data-r2x="${k}" data-k="hab" aria-label="Habilidad de la tirada">${SKN.concat(['Arte (Cocina)']).map(h=>`<option ${t.hab===h?'selected':''}>${esc(h)}</option>`).join('')}</select></td><td>${t.rol==='AB'?'Los dos':'Rol '+t.rol}</td><td><input type="number" data-r2x="${k}" data-k="dif" value="${t.dif}" style="width:56px"></td><td><select data-r2x="${k}" data-k="juez"><option value="">Ninguno</option>${Object.keys(JUECES).map(j=>`<option value="${j}" ${t.juez===j?'selected':''}>${esc(r2Juez(j))}</option>`).join('')}</select></td></tr>`).join('');
   const parejas=R.pares.map((p,i)=>`<tr><td class="num">${i+1}</td>${['a','b'].map(k=>`<td><select data-r2p="${i}" data-k="${k}"><option value="">—</option>${PJS.map(q=>`<option value="${q.id}" ${p[k]===q.id?'selected':''}>${esc(q.nombre)}</option>`).join('')}</select></td>`).join('')}<td><button class="btn" data-r2swap="${i}" title="La pareja eligió los roles al revés">⇄ Intercambiar roles</button></td></tr>`).join('');
-  const sinPar=PJS.filter(q=>!r2Rol(q.id)).map(q=>r2Nom(q.id));
+  const sinPar=PJS.filter(q=>!r2Rol(q.id)&&!ENTRA[q.id]).map(q=>r2Nom(q.id));
   return `<div class="panel"><div class="eyebrow">Ronda 2 · ${nTr}/${nPar} con ${esc(U.toLowerCase())} · ${nComp}/${nPar} parejas con todas las tiradas</div><h2>${esc(R.titulo||'Ronda 2')}</h2>
     <p class="sub">Cada pareja recibe su ${esc(U.toLowerCase())} con el d${N} (si sale uno tomado, pasa al siguiente libre) o lo elige con la Cuchara de Oro. Los penalizadores del ${esc(U.toLowerCase())} se aplican solos a la tirada que juzga cada juez. Clientes: +5 por tirada superada, +10 por grado de éxito, −5 por grado de fracaso (mínimo 0). Estrellas: 1 cada 10 clientes, máximo 12, para los dos integrantes.</p>
     <div class="r2-locks">
@@ -1062,7 +1068,7 @@ const EV_POST={5:{irina:['La campana cerrada','Destreza','Latrocinio',12],hiraki
 function pgFogon(){ const g=S.pg.fogon, rd=g.ronda, D=RONDAS[rd].d, r2m=(rd==='R2'&&!!r2()), fases=r2m?[]:pgFases(); const T=tiempos(S.turno);
   const o={vis:true,titulo:g.titulo||'La cocción',sub:g.sub||'',ronda:rd,rondaN:RONDAS[rd].n,turno:S.turno,lim:T.lim?T.lim.toISOString():'',
     fases:fases.map(k=>{ const r=g.rolls[k]||{}; return {k,nombre:FASES[k],juez:JUECES[PG_JUEZ[k]].c,at:r.at||'Voluntad',hab:r.hab||'Estilo',dif:D[k]}; }),pj:{},tipo:r2m?'r2':'std'};
-  PJS.forEach(p=>{ if(p.inact) return; /* los retirados no salen en el Fogón */ const kc=cajaCalc(p.id); const ing=(kc&&rd==='R1')?kc.ing:null; const x={n:p.nombre,tag:p.tag,puesto:p.puesto,img:pgImg(p.id),f:{}}; if(p.inact) x.inact=1;
+  PJS.forEach(p=>{ if(fuera(p)) return; /* los retirados y los que aún no entraron no salen en el Fogón */ const kc=cajaCalc(p.id); const ing=(kc&&rd==='R1')?kc.ing:null; const x={n:p.nombre,tag:p.tag,puesto:p.puesto,img:pgImg(p.id),f:{}}; if(p.inact) x.inact=1;
     if(ing){ x.ing={n:ing.n,nombre:ing.nombre,desc:ing.desc,img:ING_IMG[ing.n-1]?'https://i.imgur.com/'+ING_IMG[ing.n-1]+'.png':'',tirada:ing.tirada,dif:ing.dif,ok:ing.ok,ko:ing.ko,pend:!!kc.pend,pasa:kc.pend?null:!!kc.pasa,total:kc.pend?null:kc.total}; }
     fases.forEach(k=>{ const rl=g.rolls[k]||{}; const au=r2Auto(p.id,{at:rl.at||'Voluntad',hab:rl.hab||'Estilo'}); const R=S.rondas[rd]?.[p.id]?.[k]||{};
       const mods=modsFor(p.id,rd,k).filter(m=>(S.t2pub||!/Rupert/.test(m.txt||''))&&!m.rat&&!m.ev).map(m=>({v:m.v,t:pgTxt(m),on:!!m.on,c:m.cond?1:0}));
@@ -1182,7 +1188,7 @@ function faseBanner(t){ const F=fase(t); if(F.f==='sin') return '';
   const sig=F.hasta&&FASE_SIG[F.f]?` · ${FASE_SIG[F.f]} <b data-cd="${F.hasta.toISOString()}">${falta(F.hasta)}</b>`:'';
   const cierre=F.lim&&F.f!=='cerrado'?`<div class="mini">Cierre: <b>${esc(fechaArg(F.lim))}</b> (Argentina)${F.f!=='len'?` · faltan <span data-cd="${F.lim.toISOString()}">${falta(F.lim)}</span>`:''}</div>`:'';
   return `<div class="fz fz-${F.f}" data-fase="${F.f}" role="status"><div><span class="fz-k">Turno ${t||S.turno}</span> <b class="fz-f">${FASE_TXT[F.f]}</b>${sig}</div>${cierre}${tl}</div>`; }
-function avisoDiscord(t){ t=t||S.turno; const F=fase(t); const P=S.posts[t]||{}; const faltan=PJS.filter(p=>!p.inact&&(P[p.id]||'pend')==='pend');
+function avisoDiscord(t){ t=t||S.turno; const F=fase(t); const P=S.posts[t]||{}; const faltan=PJS.filter(p=>!fuera(p)&&(P[p.id]||'pend')==='pend');
   const L=[`## 🍳 Magic Chef · Turno ${t}`,''];
   if(F.f==='rap') L.push(`¡El turno ${t} está en marcha! Estamos en **posteo rápido** ⚡ hasta el **${tresTxt(F.finRap)}**.`);
   else if(F.f==='nor') L.push(`Ya pasaron las primeras 24 horas: estamos en **posteo normal** 🟢. Lo que se postee ahora cuenta como **a tiempo**.`);
@@ -1498,7 +1504,7 @@ function pnom(id){ return `<b style="color:${pcol(id)}">${esc(BY[id].nombre)}</b
 function hh(d){ return d?fechaArg(d):''; }
 function postPlazo(t){ const T=tiempos(t); if(!T.lim) return '<p class="mct-p"><i>[[Falta la fecha límite de este turno: cargala en Turnos.]]</i></p>'; const x=tres(T.lim);
   return `<div class="mct-lead">Fecha límite del Turno ${t}: <b>${esc(x.arg)} Argentina</b> (${esc(x.es)} España, ${esc(x.mx)} México).</div>`; }
-function postFaltan(t){ const P=S.posts[t]||{}; const f=PJS.filter(p=>!p.inact&&(P[p.id]||'pend')==='pend'); if(!f.length) return '<!-- Todos los concursantes ya postearon este turno. -->';
+function postFaltan(t){ const P=S.posts[t]||{}; const f=PJS.filter(p=>!fuera(p)&&(P[p.id]||'pend')==='pend'); if(!f.length) return '<!-- Todos los concursantes ya postearon este turno. -->';
   return `<div class="mcz-section">\n  <div class="mcz-kicker">Los que faltan</div>\n  <div class="mcz-title">Lo que todavía no se ha contado</div>\n  <div class="mcz-body" style="column-count: 1;">\n`+f.map((p,i)=>`    <p${i?'':' class="mcz-first"'}>[[ESPACIO · ${esc(p.nombre)}, puesto ${p.puesto}.]]</p>`).join('\n')+`\n  </div>\n</div>`; }
 function postIndic(t){ const p=planDe(t); if(!p) return '<!-- Este turno no está en el plan: cargalo en Configurar. -->'; const R=rollsDe(p.ronda); const D=RONDAS[p.ronda].d; const fases=p.fases||[]; const nd=fases.length+(p.ev?1:0);
   const orden=fases.map(f=>`el ${['primero','segundo','tercero'][fases.indexOf(f)]} es tu <b>${FASE_N[f]}</b>`).join(', ')+(p.ev?`, y el último es el del <b>imprevisto</b>, si tu nombre aparece en él`:'');
@@ -1616,8 +1622,8 @@ function render0(){ aplicarPuestos(); $('#tNum').textContent=S.turno; $('#tTot')
   save(); if(CLOUD.st) cloudMsg(CLOUD.st,CLOUD.bad); }
 
 function vPab(){
-  const P=S.posts[S.turno]||{}; const cnt=k=>PJS.filter(p=>!p.inact&&(P[p.id]||'pend')===k).length;
-  const stall=p=>{ const s=P[p.id]||'pend'; const sel=SWAP.on&&SWAP.sel===p.id; return `<button class="stall s-${s}${p.inact?' inact':''}" ${p.inact?`title="${esc(p.inact)}"`:''} ${SWAP.on?`data-swap="${p.id}" title="Clic para cambiarlo de puesto" style="${sel?'outline:3px solid var(--terra);outline-offset:2px':'outline:1px dashed var(--terra);outline-offset:1px'}"`:`data-cycle="${p.id}" title="Clic para cambiar el estado"`}><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':ST_TXT[s]}</span></button>`; };
+  const P=S.posts[S.turno]||{}; const cnt=k=>PJS.filter(p=>!fuera(p)&&(P[p.id]||'pend')===k).length;
+  const stall=p=>{ const s=P[p.id]||'pend'; const sel=SWAP.on&&SWAP.sel===p.id; return `<button class="stall s-${s}${p.inact?' inact':''}" ${p.inact?`title="${esc(p.inact)}"`:''} ${SWAP.on?`data-swap="${p.id}" title="Clic para cambiarlo de puesto" style="${sel?'outline:3px solid var(--terra);outline-offset:2px':'outline:1px dashed var(--terra);outline-offset:1px'}"`:`data-cycle="${p.id}" title="Clic para cambiar el estado"`}><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en la '+ENTRA[p.id]:ST_TXT[s]}</span></button>`; };
   const left=PJS.filter(p=>p.puesto<=10), right=PJS.filter(p=>p.puesto>10);
   let rows=''; for(let i=0;i<Math.max(10,left.length,right.length);i++){ rows+=left[i]?stall(left[i]):'<div class="stall" style="visibility:hidden"></div>'; rows+=right[i]?stall(right[i]):(i<10?'<div class="jurybar">La mesa del jurado</div>':'<div class="stall" style="visibility:hidden"></div>'); }
   const top=clasif().slice(0,6);
@@ -1636,7 +1642,7 @@ function vPab(){
      <div class="panel"><h2>Este turno</h2><div class="kpis" style="margin-top:10px">
        <div class="kpi"><b class="num">${cnt('rap')+cnt('nor')+cnt('len')}/${PJS.length-cnt('sp')}</b><span>han posteado</span></div><div class="kpi"><b class="num">${cnt('pend')}</b><span>pendientes</span></div>
        <div class="kpi"><b class="num">${cnt('rap')}</b><span>rápidos (+10)</span></div><div class="kpi"><b class="num">${cnt('fj')+cnt('fi')}</b><span>faltas (${cnt('fj')} FJ · ${cnt('fi')} FI)</span></div></div>
-       <p class="mini" style="margin:10px 0 0">Pendientes: ${PJS.filter(p=>!p.inact&&(P[p.id]||'pend')==='pend').map(p=>esc(p.nombre.split(' ')[0])).join(', ')||'nadie'}</p></div>
+       <p class="mini" style="margin:10px 0 0">Pendientes: ${PJS.filter(p=>!fuera(p)&&(P[p.id]||'pend')==='pend').map(p=>esc(p.nombre.split(' ')[0])).join(', ')||'nadie'}</p></div>
      <div class="panel"><h2>Clasificación</h2><table class="rank"><thead><tr><th></th><th>Concursante</th><th class="r">Estrellas</th></tr></thead><tbody>
        ${top.map((r,i)=>`<tr class="${r.p.inact?'inact':''}"><td>${medal(r,i)}</td><td>${esc(r.p.nombre)}${r.p.inact?' <span class="inact-t">retirada</span>':''}${S.renuncia[r.p.id]?' <span class="chip">sin premio</span>':''}</td><td class="r num">${r.tot}</td></tr>`).join('')}</tbody></table>
        <p class="mini" style="margin:8px 0 0">La tabla completa está en «Rondas y Estrellas».</p></div>
@@ -2194,7 +2200,7 @@ function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=
     <div class="ix-sec"><h3>Más del concurso</h3></div><div class="ix-pages">${hilos}</div></section>`; }
 function vPabPub(){
   const P=S.posts[S.turno]||{};
-  const stall=p=>{ const s=P[p.id]||'pend'; const me=p.id===S.yo; return `<div class="stall ro s-${s}${p.inact?' inact':''}" style="${me?'outline:2px solid var(--terra);outline-offset:2px':''}"><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':s==='pend'?'Pendiente':(s==='aus'?'Ausente':'Posteó')}</span></div>`; };
+  const stall=p=>{ const s=P[p.id]||'pend'; const me=p.id===S.yo; return `<div class="stall ro s-${s}${p.inact?' inact':''}" style="${me?'outline:2px solid var(--terra);outline-offset:2px':''}"><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en la '+ENTRA[p.id]:s==='pend'?'Pendiente':(s==='aus'?'Ausente':'Posteó')}</span></div>`; };
   const left=PJS.filter(p=>p.puesto<=10), right=PJS.filter(p=>p.puesto>10); let rows=''; for(let i=0;i<Math.max(10,left.length,right.length);i++){ rows+=left[i]?stall(left[i]):'<div class="stall" style="visibility:hidden"></div>'; rows+=right[i]?stall(right[i]):(i<10?'<div class="jurybar">La mesa del jurado</div>':'<div class="stall" style="visibility:hidden"></div>'); }
   return `<section class="view">${faseBanner()}<div class="panel"><div class="eyebrow">Turno ${S.turno}</div><h2>El pabellón</h2><p class="sub">Quién ha posteado ya en este turno. Tu puesto está marcado.</p><div class="hall"><div class="row-label">Hilera del roble</div><div class="row-label">Hilera del abedul</div>${rows}</div></div></section>`;
 }
