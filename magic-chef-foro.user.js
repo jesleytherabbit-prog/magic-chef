@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Magic Chef · del foro al tracker
 // @namespace    https://jesleytherabbit-prog.github.io/magic-chef/ 
-// @version      2.6
+// @version      2.7
 // @description  Lee los posts y los dados del tema de Magic Chef y los envía al tracker. En la ficha de un concursante, envía la ficha.
 // @match        https://hp-avada-kedavra.foroactivo.com/t*
 // @grant        none
@@ -20,7 +20,7 @@
     robert: 'Robert Stevenson', ileen: 'Ileen Eaglebone', owein: 'Owein Higham', robin: 'Robin Blackstone',
     emma: 'Emma Hakim', elizabeth: 'Elizabeth Atkinson', travis: 'Travis', miguel: 'Miguel Umberland',
     hiraki: 'Hiraki Mynos', nick: 'Nick Walterson', jennifer: 'Jennifer Harrison', amanda: 'Amanda Goldgrasp',
-    winter: 'Winter A. Torrance', elle: 'Elle Winthers', maximilian: 'Maximilian Jackson', woojin: 'Woojin Moon'
+    winter: 'Winter A. Torrance', elle: 'Elle Winthers', maximilian: 'Maximilian Jackson', woojin: 'Woojin Moon', mark: 'Mark Jordan'
   };
   const JUECES = {
     tuck: /\b(tuck|barnaby)\b/i,

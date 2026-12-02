@@ -90,6 +90,7 @@ a.vit{color:var(--terra-ink)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.fila,.barra b,.linea{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fila.inact{opacity:.5;filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ function colocar(animar){ const h=H(); const rs=D.rondas; const max=Math.max(1,.
     el.className='fila'+(f.pos===1?' p1':'')+(f.pos<=3?' m'+f.pos:(f.prem>0?' m4':''));
     el.querySelector('.pos').textContent=f.pos;
     const ins=(INS[f.id]||[]).map(b=>`<img src="insignias/${esc(b.img)}" alt="${esc(b.nombre)}" title="${esc(b.nombre)}">`).join('');
-    el.querySelector('.nom').innerHTML=`${esc(f.n)}${ins?`<span class="ins">${ins}</span>`:''}<small>${esc(f.tag||'')}</small>${f.sinPremio?' <span class="sinp">· sin premio</span>':''}`;
+    el.querySelector('.nom').innerHTML=`${esc(f.n)}${ins?`<span class="ins">${ins}</span>`:''}<small>${esc(f.tag||'')}</small>${f.sinPremio?' <span class="sinp">· sin premio</span>':''}${f.inact?' <span class="sinp">· retirada</span>':''}`; el.classList.toggle('inact',!!f.inact);
     el.setAttribute('aria-label',`Puesto ${f.pos}: ${f.n}, ${f.tot} estrellas`);
     const barra=el.querySelector('.barra'); const widths=rs.map(r=>((f.per[r.k]||0)/max*100));
     if(barra.children.length!==rs.length) barra.innerHTML=rs.map(r=>`<b style="background:${colorDe(r.k)}" title="${esc(r.n)}: ${f.per[r.k]||0}"></b>`).join('');
