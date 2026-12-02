@@ -506,11 +506,12 @@ const PJS=[
 // retirados: siguen en el tracker con lo ganado hasta ahora, pero en gris y sin contar como pendientes
 const INACT={elle:'Dejó la competencia en el Turno 9. Conserva lo ganado hasta entonces.'};
 PJS.forEach(p=>{ if(INACT[p.id]) p.inact=INACT[p.id]; });
-// incorporaciones tardías: el concursante existe en el tracker, pero no juega hasta esa ronda
-const ENTRA={mark:'R3'}; const ORD_R=['R1','R2','R3','R4','F'];
+// incorporaciones tardías: desde «turno» se presenta y postea (cuenta como pendiente); desde «ronda» tira y sale en el Fogón
+const ENTRA={mark:{turno:10,ronda:'R3'}}; const ORD_R=['R1','R2','R3','R4','F'];
 function rondaAhora(){ const t=(typeof S!=='undefined'&&S)?S.turno:1; let r=null; try{ r=planDe(t)?.ronda; }catch(e){} return r||(S&&S.ronda)||'R1'; }
-function noEntro(p){ const r=ENTRA[p.id||p]; return !!r&&ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(r); }
-function fuera(p){ return !!p.inact||noEntro(p); } // no cuenta como pendiente ni sale en el Fogón
+function noEntro(p){ const e=ENTRA[p.id||p]; return !!e&&Number((typeof S!=='undefined'&&S)?S.turno:0)<e.turno; } // todavía no se presentó
+function noJuega(p){ const e=ENTRA[p.id||p]; return !!e&&(noEntro(p)||ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(e.ronda)); } // se presentó pero aún no tira
+function fuera(p){ return !!p.inact||noEntro(p); } // no cuenta como pendiente
 // sustitutos: ocupan el lugar del retirado en su pareja de la Ronda 2 desde ese turno (las tiradas anteriores siguen siendo del retirado)
 // (vacío: Mark no reemplaza a Elle en la R2; entra solo desde la Ronda 3)
 const SUSTI={}; const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
@@ -1068,7 +1069,7 @@ const EV_POST={5:{irina:['La campana cerrada','Destreza','Latrocinio',12],hiraki
 function pgFogon(){ const g=S.pg.fogon, rd=g.ronda, D=RONDAS[rd].d, r2m=(rd==='R2'&&!!r2()), fases=r2m?[]:pgFases(); const T=tiempos(S.turno);
   const o={vis:true,titulo:g.titulo||'La cocción',sub:g.sub||'',ronda:rd,rondaN:RONDAS[rd].n,turno:S.turno,lim:T.lim?T.lim.toISOString():'',
     fases:fases.map(k=>{ const r=g.rolls[k]||{}; return {k,nombre:FASES[k],juez:JUECES[PG_JUEZ[k]].c,at:r.at||'Voluntad',hab:r.hab||'Estilo',dif:D[k]}; }),pj:{},tipo:r2m?'r2':'std'};
-  PJS.forEach(p=>{ if(fuera(p)) return; /* los retirados y los que aún no entraron no salen en el Fogón */ const kc=cajaCalc(p.id); const ing=(kc&&rd==='R1')?kc.ing:null; const x={n:p.nombre,tag:p.tag,puesto:p.puesto,img:pgImg(p.id),f:{}}; if(p.inact) x.inact=1;
+  PJS.forEach(p=>{ if(p.inact||noJuega(p)) return; /* los retirados y los que aún no tiran no salen en el Fogón */ const kc=cajaCalc(p.id); const ing=(kc&&rd==='R1')?kc.ing:null; const x={n:p.nombre,tag:p.tag,puesto:p.puesto,img:pgImg(p.id),f:{}}; if(p.inact) x.inact=1;
     if(ing){ x.ing={n:ing.n,nombre:ing.nombre,desc:ing.desc,img:ING_IMG[ing.n-1]?'https://i.imgur.com/'+ING_IMG[ing.n-1]+'.png':'',tirada:ing.tirada,dif:ing.dif,ok:ing.ok,ko:ing.ko,pend:!!kc.pend,pasa:kc.pend?null:!!kc.pasa,total:kc.pend?null:kc.total}; }
     fases.forEach(k=>{ const rl=g.rolls[k]||{}; const au=r2Auto(p.id,{at:rl.at||'Voluntad',hab:rl.hab||'Estilo'}); const R=S.rondas[rd]?.[p.id]?.[k]||{};
       const mods=modsFor(p.id,rd,k).filter(m=>(S.t2pub||!/Rupert/.test(m.txt||''))&&!m.rat&&!m.ev).map(m=>({v:m.v,t:pgTxt(m),on:!!m.on,c:m.cond?1:0}));
@@ -1623,7 +1624,7 @@ function render0(){ aplicarPuestos(); $('#tNum').textContent=S.turno; $('#tTot')
 
 function vPab(){
   const P=S.posts[S.turno]||{}; const cnt=k=>PJS.filter(p=>!fuera(p)&&(P[p.id]||'pend')===k).length;
-  const stall=p=>{ const s=P[p.id]||'pend'; const sel=SWAP.on&&SWAP.sel===p.id; return `<button class="stall s-${s}${p.inact?' inact':''}" ${p.inact?`title="${esc(p.inact)}"`:''} ${SWAP.on?`data-swap="${p.id}" title="Clic para cambiarlo de puesto" style="${sel?'outline:3px solid var(--terra);outline-offset:2px':'outline:1px dashed var(--terra);outline-offset:1px'}"`:`data-cycle="${p.id}" title="Clic para cambiar el estado"`}><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en la '+ENTRA[p.id]:ST_TXT[s]}</span></button>`; };
+  const stall=p=>{ const s=P[p.id]||'pend'; const sel=SWAP.on&&SWAP.sel===p.id; return `<button class="stall s-${s}${p.inact?' inact':''}" ${p.inact?`title="${esc(p.inact)}"`:''} ${SWAP.on?`data-swap="${p.id}" title="Clic para cambiarlo de puesto" style="${sel?'outline:3px solid var(--terra);outline-offset:2px':'outline:1px dashed var(--terra);outline-offset:1px'}"`:`data-cycle="${p.id}" title="Clic para cambiar el estado"`}><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en el T'+ENTRA[p.id].turno:ST_TXT[s]}</span></button>`; };
   const left=PJS.filter(p=>p.puesto<=10), right=PJS.filter(p=>p.puesto>10);
   let rows=''; for(let i=0;i<Math.max(10,left.length,right.length);i++){ rows+=left[i]?stall(left[i]):'<div class="stall" style="visibility:hidden"></div>'; rows+=right[i]?stall(right[i]):(i<10?'<div class="jurybar">La mesa del jurado</div>':'<div class="stall" style="visibility:hidden"></div>'); }
   const top=clasif().slice(0,6);
@@ -2200,7 +2201,7 @@ function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=
     <div class="ix-sec"><h3>Más del concurso</h3></div><div class="ix-pages">${hilos}</div></section>`; }
 function vPabPub(){
   const P=S.posts[S.turno]||{};
-  const stall=p=>{ const s=P[p.id]||'pend'; const me=p.id===S.yo; return `<div class="stall ro s-${s}${p.inact?' inact':''}" style="${me?'outline:2px solid var(--terra);outline-offset:2px':''}"><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en la '+ENTRA[p.id]:s==='pend'?'Pendiente':(s==='aus'?'Ausente':'Posteó')}</span></div>`; };
+  const stall=p=>{ const s=P[p.id]||'pend'; const me=p.id===S.yo; return `<div class="stall ro s-${s}${p.inact?' inact':''}" style="${me?'outline:2px solid var(--terra);outline-offset:2px':''}"><img alt="" src="${foto(p.id)}"><span><span class="n">${p.puesto} · ${esc(p.nombre)}</span><br><span class="meta">${esc(p.tag)}</span></span><span class="st">${p.inact?'Retirada':noEntro(p)?'Entra en el T'+ENTRA[p.id].turno:s==='pend'?'Pendiente':(s==='aus'?'Ausente':'Posteó')}</span></div>`; };
   const left=PJS.filter(p=>p.puesto<=10), right=PJS.filter(p=>p.puesto>10); let rows=''; for(let i=0;i<Math.max(10,left.length,right.length);i++){ rows+=left[i]?stall(left[i]):'<div class="stall" style="visibility:hidden"></div>'; rows+=right[i]?stall(right[i]):(i<10?'<div class="jurybar">La mesa del jurado</div>':'<div class="stall" style="visibility:hidden"></div>'); }
   return `<section class="view">${faseBanner()}<div class="panel"><div class="eyebrow">Turno ${S.turno}</div><h2>El pabellón</h2><p class="sub">Quién ha posteado ya en este turno. Tu puesto está marcado.</p><div class="hall"><div class="row-label">Hilera del roble</div><div class="row-label">Hilera del abedul</div>${rows}</div></div></section>`;
 }
