@@ -248,7 +248,7 @@ function rescDe(p){ if(p.resc) return p.resc; return (DATA&&DATA.tipo!=='r2'&&(D
 function rescRes(p,id){ const r=rescDe(p); if(!r) return null; const s=st(id,'resc'); const mod=(s.mod!==undefined&&s.mod!=='')?Number(s.mod):(Number(r.mod)||0); const otros=Number(s.otros)||0;
   const ext=Math.min(7,(Number(r.conf)||0)+otros); const dado=(s.dado===undefined||s.dado==='')?null:Number(s.dado); const o={mod,otros,ext,dado,conf:Number(r.conf)||0};
   if(dado==null) return o; o.total=mod+dado+ext; o.g=grados(o.total,9); o.est=o.g.pasa?(o.g.ge>=1?2:1):0; return o; }
-function arcList(s){ const seen=new Set(), L=[]; String((s&&s.arc)||'').split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).forEach(x=>{ const k=x.toLowerCase(); if(!seen.has(k)){ seen.add(k); L.push(x); } }); return L; }
+function arcList(s){ const seen=new Set(), L=[]; String((s&&s.arc)||'').split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(x=>x&&!/^(0+|-+|—|–|\.+|no|ninguno|ninguna|nada|n\/a)$/i.test(x)).forEach(x=>{ const k=x.toLowerCase(); if(!seen.has(k)){ seen.add(k); L.push(x); } }); return L; }
 function calc(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k); const ar=arteDe(x,s); const base=(ar&&s.arte)?(Number(x.at)||0)+(Number(ar[1])||0):x.mod; const mod=(s.mod!==undefined&&s.mod!=='')?Number(s.mod):base;
   let suma=0; x.mods.forEach((m,i)=>{ if(infOff(p,id,m)) return; const on=(s.off&&(i in s.off))?s.off[i]:m.on; if(on) suma+=m.v; });
   const nl=nLocal(p,id,fz.k); const rm=cmpMods(p,id,fz.k).concat(nl.m.filter(m=>m.v>0)); rm.forEach(m=>{ suma+=m.v; }); const ef=evEf(p,id,fz.k); suma+=ef.m;
