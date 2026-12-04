@@ -510,11 +510,11 @@ PJS.forEach(p=>{ if(INACT[p.id]) p.inact=INACT[p.id]; });
 const ENTRA={mark:{turno:10,ronda:'R3'}}; const ORD_R=['R1','R2','R3','R4','F'];
 function rondaAhora(){ const t=(typeof S!=='undefined'&&S)?S.turno:1; let r=null; try{ r=planDe(t)?.ronda; }catch(e){} return r||(S&&S.ronda)||'R1'; }
 function noEntro(p){ const e=ENTRA[p.id||p]; return !!e&&Number((typeof S!=='undefined'&&S)?S.turno:0)<e.turno; } // todavía no se presentó
-function noJuega(p){ const e=ENTRA[p.id||p]; return !!e&&(noEntro(p)||ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(e.ronda)); } // se presentó pero aún no tira
+function noJuega(p){ const e=ENTRA[p.id||p]; const su=SUSTI[p.id||p]; if(su&&Number((typeof S!=='undefined'&&S)?S.turno:0)>=su.desde) return false; /* entra antes como sustituto */ return !!e&&(noEntro(p)||ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(e.ronda)); } // se presentó pero aún no tira
 function fuera(p){ return !!p.inact||noEntro(p); } // no cuenta como pendiente
 // sustitutos: ocupan el lugar del retirado en su pareja de la Ronda 2 desde ese turno (las tiradas anteriores siguen siendo del retirado)
 // (vacío: Mark no reemplaza a Elle en la R2; entra solo desde la Ronda 3)
-const SUSTI={}; const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
+const SUSTI={mark:{de:'elle',desde:10,sinEstrellas:true}}; // Mark friega con Emma en el T10 (Limpieza de La Marea Viva): tira por el hueco de Elle, pero las estrellas de la R2 no son suyas const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
 // puestos movidos por la máster: S.puestos = {id: nº}. Se aplica antes de cada render y ordena PJS por puesto.
 function aplicarPuestos(){ const M=(typeof S!=='undefined'&&S&&S.puestos)||{}; PJS.forEach(p=>{ p.puesto=M[p.id]||p.base; }); PJS.sort((a,b)=>a.puesto-b.puesto); }
 let SWAP={on:false,sel:null};
@@ -903,7 +903,7 @@ function r2Par(i){ const R=r2(); const p=R.pares[i]; const truck=r2Truck(i); let
   [['A',p.a],['B',p.b]].forEach(([rol,id])=>{ if(!id||!BY[id]) return; r2Tiradas(rol,p).forEach(t=>{ tot++; const w=r2Act(id,t.k); const c=r2Calc(w,t,truck); if(!c.pend){ hechas++; cli+=c.cli; det.push(r2Nom(w)+' · '+String(t.n).split('·').pop().trim()+' '+(c.cli>0?'+':'')+c.cli+' (dado '+((S.r2.tir?.[w]?.[t.k]||{}).dado)+')'); } }); });
   const nCli=r2NCli(i); cli=Math.max(0,cli+nCli); return {truck,cli,nCli,det,st:Math.min(12,Math.floor(cli/10)),hechas,tot,completo:tot>0&&hechas===tot}; }
 function r2Ganadores(){ const R=r2(); if(!R) return []; const L=R.pares.map((p,i)=>({i,...r2Par(i)})).filter(x=>x.hechas); if(!L.length) return []; const mx=Math.max(...L.map(x=>x.cli)); return mx>0?L.filter(x=>x.cli===mx).map(x=>x.i):[]; }
-function r2Stars(id){ const r=r2Rol(id); if(!r||!(S.r2.tir)) return null; const c=r2Par(r.i); return c.hechas?c.st:null; }
+function r2Stars(id){ if(SUSTI[id]?.sinEstrellas) return null; const r=r2Rol(id); if(!r||!(S.r2.tir)) return null; const c=r2Par(r.i); return c.hechas?c.st:null; }
 function r2Nom(id){ return BY[id]?BY[id].nombre.split(' ')[0]:'—'; }
 function r2Img(t,w,st){ const u=imgurURL(t?.img); return u?`<img alt="" src="${esc(u)}" style="width:${w}px;max-width:100%;border-radius:8px;${st||''}">`:''; }
 // ---------------------------------------------------------------- Ronda 2 · La noche anterior
