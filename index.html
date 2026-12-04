@@ -891,7 +891,7 @@ function r2Pen(truck,t){ return truck&&t.juez?Number(truck.pen?.[t.juez]||0):0; 
 function r2Calc(id,t,truck){ const x=S.r2.tir?.[id]?.[t.k]||{}; const au=r2Auto(id,t); const E=r2NEf(id);
   const mod=x.mod!==''&&x.mod!=null?Number(x.mod):au.v; const ot=Number(x.ot)||0, nm=E.mas[t.k]||0, nn=E.menos[t.k]||0, arc=x.arc===true?1:Math.max(0,Math.min(3,Number(x.arc)||0)), otC=Math.min(7,ot+nm+arc);
   let pen=r2Pen(truck,t); const pen0=!!(pen&&E.pen0.includes(t.juez)); if(pen0) pen=0;
-  const base={mod,au,ot,otC,pen,pen0,nm,nn,arc,nTxt:(E.txt[t.k]||[]).concat(arc?['+'+arc+' Arcano']:[]),capWarn:ot+nm+arc>7,dif:Math.max(Number(t.dif)||9,E.dif[t.k]||0)};
+  const base={mod,au,ot,otC,pen,pen0,nm,nn,arc,nTxt:(E.txt[t.k]||[]).concat(arc?['+'+arc+' Arcano']:[]),capWarn:ot+nm+arc>7,dif:(x.dif!==''&&x.dif!=null)?Number(x.dif):Math.max(Number(t.dif)||9,E.dif[t.k]||0)}; // x.dif: dificultad fijada a mano por el máster (p. ej. Felix Felicis baja un grado)
   if(x.dado===''||x.dado==null) return {...base,pend:true};
   const total=mod+Number(x.dado)+otC+nn+pen; const g0=grados(total,base.dif); const evG=r2EvG(id,t.k); const g=(evG&&g0.pasa)?Object.assign({},g0,{ge:Math.max(0,g0.ge-evG)}):g0; return {...base,total,g,evG,cli:g.pasa?5+10*g.ge:-5*g.gf}; }
 // imprevistos de la R2: si falla, pierde un grado de éxito en su (primera) tirada del turno del imprevisto
