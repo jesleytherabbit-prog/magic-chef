@@ -514,7 +514,7 @@ function noJuega(p){ const e=ENTRA[p.id||p]; const su=SUSTI[p.id||p]; if(su&&Num
 function fuera(p){ return !!p.inact||noEntro(p); } // no cuenta como pendiente
 // sustitutos: ocupan el lugar del retirado en su pareja de la Ronda 2 desde ese turno (las tiradas anteriores siguen siendo del retirado)
 // (vacío: Mark no reemplaza a Elle en la R2; entra solo desde la Ronda 3)
-const SUSTI={mark:{de:'elle',desde:10,sinEstrellas:true}}; // Mark friega con Emma en el T10 (Limpieza de La Marea Viva): tira por el hueco de Elle, pero las estrellas de la R2 no son suyas const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
+const SUSTI={mark:{de:'elle',desde:10,sinEstrellas:true}}; /* Mark friega con Emma en el T10 (Limpieza de La Marea Viva): tira por el hueco de Elle, pero las estrellas de la R2 no son suyas */ const SUSTI_DE=Object.fromEntries(Object.entries(SUSTI).map(([a,o])=>[o.de,a]));
 // puestos movidos por la máster: S.puestos = {id: nº}. Se aplica antes de cada render y ordena PJS por puesto.
 function aplicarPuestos(){ const M=(typeof S!=='undefined'&&S&&S.puestos)||{}; PJS.forEach(p=>{ p.puesto=M[p.id]||p.base; }); PJS.sort((a,b)=>a.puesto-b.puesto); }
 let SWAP={on:false,sel:null};
