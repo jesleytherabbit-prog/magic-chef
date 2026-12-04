@@ -295,7 +295,7 @@ function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[
     if(c.dado==null){ t+=`[b]${fz.nombre}[/b] (${fz.juez}): falta el dado\n\n`; return; }
     const ms=x.mods.filter((m,i)=>{ if(infOff(p,id,m)) return false; const s=st(id,fz.k); return (s.off&&(i in s.off))?s.off[i]:m.on; }).map(m=>`${sg(m.v)} ${m.t}`);
     c.rm.forEach(m=>ms.push(`${sg(m.v)} ${m.t}`)); if(c.evM) ms.push(`${sg(c.evM)} imprevisto`);
-    if(x.extra) ms.push(`${sg(x.extra)} extra del máster`); if(c.arcN) ms.push(`${sg(c.arcN)} arcanos (${c.arcs.slice(0,3).join(', ')})`); if(c.otros) ms.push(`${sg(c.otros)} otros`);
+    if(x.extra) ms.push(`${sg(x.extra)} extra del máster`); if(c.arcN) ms.push(`${sg(c.arcN)} ${fz.k==='med'?'arcanos de limpieza':'arcanos'} (${c.arcs.slice(0,3).join(', ')})`); if(c.otros) ms.push(`${sg(c.otros)} otros`);
     t+=`[b]${fz.nombre}[/b] (${fz.juez}): ${fz.at} + ${habDe(p,fz,id)} = ${c.mod}, dado ${c.dado}${c.ext?`, modificadores ${sg(c.ext)}${c.tope?' (tope +7)':''}`:''} = [b]${c.total}[/b] contra ${c.dif}\n`;
     if(c.evG&&c.est!=null) t+=`[i]El imprevisto quita un grado de éxito.[/i]\n`;
     if(ms.length) t+=`[i]${ms.join(' · ')}[/i]\n`;
@@ -321,7 +321,8 @@ function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
       ${x.arts&&x.arts.length?`<label class="c3">Tu Arte/Artesanía (la que puedas justificar en el post)<select data-in="${fz.k}|arte">${x.arts.map(a=>`<option value="${esc(a[0])}" ${(s.arte||x.arts[0][0])===a[0]?'selected':''}>${esc(a[0])} · +${a[1]}</option>`).join('')}</select></label>`:''}
       <label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="${fz.k}|mod" value="${s.mod??''}" placeholder="${(()=>{ const a=arteDe(x,s); return a&&s.arte?(Number(x.at)||0)+(Number(a[1])||0):x.mod; })()}"></label>
       <label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="${fz.k}|dado" value="${s.dado??''}" placeholder="1 a 10"></label>
-      <label class="c3">Arcanos que usas y no dan bonificador (hechizos, rituales o pociones; sepáralos con comas)<input type="text" data-in="${fz.k}|arc" value="${esc(s.arc||'')}" placeholder="Ej.: Calidum, Colovaria, poción de actividad" autocomplete="off"></label>
+      ${fz.k==='med'?`<div class="aviso c3" style="margin:2px 0"><b>En la Limpieza solo cuentan los arcanos que sirven para limpiar.</b> Fregotego, Tergeo o Aguamenti, y también otro arcano si en el post justificas un uso para limpiar: Lumos para encontrar la suciedad en los rincones, Calidum para secar, Bauleo para ordenar los utensilios, Wingardium Leviosa para levantar la freidora y limpiar debajo… Los demás no suman aunque los uses en la narración: no los escribas aquí.</div>`:''}
+      <label class="c3">${fz.k==='med'?'Arcanos que usas para limpiar (sepáralos con comas)':'Arcanos que usas y no dan bonificador (hechizos, rituales o pociones; sepáralos con comas)'}<input type="text" data-in="${fz.k}|arc" value="${esc(s.arc||'')}" placeholder="${fz.k==='med'?'Ej.: Fregotego, Tergeo, Lumos para ver la grasa':'Ej.: Calidum, Colovaria, poción de actividad'}" autocomplete="off"></label>
       <div class="mini c3" id="arc-${fz.k}" style="margin:-2px 0 2px"></div>
       <label class="c3">Otros (Cuchara de Oro, apoyos, arcanos que ya dan su propio bonificador…)<input type="number" inputmode="numeric" data-in="${fz.k}|otros" value="${s.otros??''}" placeholder="0"></label></div>
     <div class="mini" style="margin-top:6px">En tu ficha: ${esc(x.txt)}.${x.blanco?' <span class="aviso">Tu ficha tiene el atributo en blanco y cuenta 0: avísale a Hana.</span>':''}</div>
