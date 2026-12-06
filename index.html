@@ -151,6 +151,14 @@ body.jug header.top{background:#3E5236;border-color:#C4A05A}
 .pick button{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border:1px solid var(--line);border-radius:99px;background:var(--card2);font-size:13px;cursor:pointer;color:var(--ink)}
 .pick button img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 .pick button[aria-pressed="true"]{border-color:var(--terra);background:var(--terra);color:#FBF7EF}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.hist-r{position:relative;background:var(--card2);border:1px solid var(--gold-soft);border-radius:12px;padding:14px 16px 12px}
+.hist-r.now{border-color:var(--terra);box-shadow:0 0 0 2px rgba(169,87,58,.15)}
+.hist-r .eyebrow{margin:0}.hist-r h3{margin:2px 0 8px;font-size:19px}
+.hist-r dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:15.5px}.hist-r dt{color:var(--muted,#7a6a58);font-style:italic}.hist-r dd{margin:0}
+.hist-st{font-family:var(--display);font-size:26px;color:var(--terra-ink);line-height:1}.hist-st small{font-size:13px;font-family:inherit;color:var(--muted,#7a6a58)}
+.hist-tag{position:absolute;top:10px;right:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--terra);font-weight:700}
+.hist-r.prox{opacity:.6;border-style:dashed}
 .fhead{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
 .fhead img{width:84px;height:105px;object-fit:cover;border-radius:42px 42px 6px 6px;border:1px solid var(--gold)}
 .attrs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -508,6 +516,7 @@ const INACT={elle:'Dejó la competencia en el Turno 9. Conserva lo ganado hasta 
 PJS.forEach(p=>{ if(INACT[p.id]) p.inact=INACT[p.id]; });
 // incorporaciones tardías: desde «turno» se presenta y postea (cuenta como pendiente); desde «ronda» tira y sale en el Fogón
 const ENTRA={mark:{turno:10,ronda:'R3'}}; const ORD_R=['R1','R2','R3','R4','F'];
+function rondaVista(){ const t=Number((typeof S!=='undefined'&&S)?S.turno:1)||1; for(let k=t;k>=1;k--){ let p=null; try{ p=planDe(k); }catch(e){} if(p&&p.ronda) return p.ronda; } return (S&&S.ronda)||'R1'; } // la ronda que se está jugando (para los concursantes, por el último turno publicado)
 function rondaAhora(){ const t=(typeof S!=='undefined'&&S)?S.turno:1; let r=null; try{ r=planDe(t)?.ronda; }catch(e){} return r||(S&&S.ronda)||'R1'; }
 function noEntro(p){ const e=ENTRA[p.id||p]; return !!e&&Number((typeof S!=='undefined'&&S)?S.turno:0)<e.turno; } // todavía no se presentó
 function noJuega(p){ const e=ENTRA[p.id||p]; const su=SUSTI[p.id||p]; if(su&&Number((typeof S!=='undefined'&&S)?S.turno:0)>=su.desde) return false; /* entra antes como sustituto */ return !!e&&(noEntro(p)||ORD_R.indexOf(rondaAhora())<ORD_R.indexOf(e.ronda)); } // se presentó pero aún no tira
@@ -1047,11 +1056,11 @@ function vPlatos(){ const r=PL_SEL&&RONDAS[PL_SEL]?PL_SEL:(RONDAS[S.ronda]?S.ron
    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:10px"><label style="display:block">Ronda<select data-plr="1">${Object.entries(RONDAS).map(([k,v])=>`<option value="${k}" ${k===r?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label></div>
    <div class="dp-lock ${P.pub?'on':''}"><span><b>${P.pub?'Publicada':'Oculta'}</b> · ${P.pub?'Los concursantes ven los platos de esta ronda.':'Los concursantes no ven los platos de esta ronda.'}${P.pub&&!hay?' <span class="mini">(sin imágenes cargadas: no se muestra nada)</span>':''}</span><button class="btn ${P.pub?'':'primary'}" data-plpub="${r}">${P.pub?'Volver a ocultar':'Publicar esta ronda'}</button></div>
    <div class="pl-grid">${cards}</div></div></section>`; }
-function vPlatosJ(){ const rs=Object.keys(RONDAS).filter(r=>S.platos?.[r]?.pub&&PJS.some(p=>S.platos[r].img?.[p.id])).reverse();
+function vPlatosJ(){ const rs=[rondaVista()].filter(r=>S.platos?.[r]?.pub&&PJS.some(p=>S.platos[r].img?.[p.id]));
   if(!rs.length) return `<section class="view"><div class="panel"><h2>Platos</h2><p class="sub">Todavía no hay platos publicados.</p></div></section>`;
   return `<section class="view">${rs.map(r=>{ const P=S.platos[r]; return `<div class="panel" style="margin-top:0"><div class="eyebrow">${esc(RONDAS[r].n)}</div><h2>Los platos del concurso</h2><div class="pl-grid">${PJS.filter(p=>imgurURL(P.img[p.id])).map(p=>{ let st=P.st?.[p.id]; if(st===undefined){ const k=rowCalc(p.id,r); st=(k.tiene||k.bonus)?Math.min(9,k.stars):null; } const lv=P.lv?.[p.id]!=null?P.lv[p.id]:plNivel(st);
       return `<div class="pl-card">${plPlato(imgurURL(P.img[p.id]),lv,'Plato de '+p.nombre)}<div class="pl-quien"><img alt="" src="${foto(p.id)}"><span>${esc(p.nombre.split(' ')[0])}</span></div>${P.nom?.[p.id]?`<div class="pl-nom">${esc(P.nom[p.id])}</div>`:''}${st!=null?`<div class="pl-est" title="${st} de 9 estrellas"><div class="pl-stars">${plEstr(st)}</div><div class="pl-cnt"><b>${st}</b> ${st===1?'estrella':'estrellas'}</div></div>`:''}</div>`; }).join('')}</div></div>`; }).join('<div style="height:16px"></div>')}</section>`; }
-function platosHay(){ return Object.keys(RONDAS).some(r=>S.platos?.[r]?.pub&&PJS.some(p=>S.platos[r].img?.[p.id])); }
+function platosHay(){ const r=rondaVista(); return !!(S.platos?.[r]?.pub&&PJS.some(p=>S.platos[r].img?.[p.id])); } // los platos de rondas pasadas quedan en el Historial de cada ficha
 
 // ---------------------------------------------------------------- páginas públicas (Fogón y Clasificación)
 // Viven en otro documento de la nube. Mientras estén ocultas, ese documento no lleva ningún dato: solo {vis:false}.
@@ -1308,8 +1317,8 @@ function publicarTabla(t){
   });
   (S.tablasPublicadas ||= {})[TT()]={titulo:t.titulo,porPJ};
 }
-function misTablas(id){
-  return Object.entries(S.tablasPublicadas||{}).reverse().map(([turno,t])=>{
+function misTablas(id){ // en Mi puesto, solo la tabla del turno en curso; las anteriores van al Historial de Mi ficha
+  return Object.entries(S.tablasPublicadas||{}).filter(([turno])=>Number(turno)>=Number(S.turno)).reverse().map(([turno,t])=>{
     const filas=t.porPJ?.[id];
     if(!filas?.length) return '';
     return `<div class="panel"><div class="eyebrow">Turno ${esc(turno)}</div><h2>${esc(t.titulo)}</h2>${filas.map(campos=>'<dl class="tt-fila">'+campos.map(([nombre,valor])=>'<dt>'+esc(nombre)+'</dt><dd>'+esc(valor)+'</dd>').join('')+'</dl>').join('')}</div>`;
@@ -1618,7 +1627,7 @@ function render0(){ aplicarPuestos(); $('#tNum').textContent=S.turno; $('#tTot')
   const ys=$('#yoSel'); ys.hidden=!jug; ys.innerHTML=PJS.map(p=>`<option value="${p.id}" ${p.id===S.yo?'selected':''}>${esc(p.nombre)}</option>`).join('');
   $('#tPrev').hidden=jug; $('#tNext').hidden=jug;
   if(GATE&&!UNLOCK){ $('#tabs').innerHTML=''; $('#view').innerHTML=`<section class="view"><div class="panel gate"><div class="eyebrow">Solo para el máster</div><h2>Contraseña</h2><p class="sub">La parte del máster tiene los secretos del jurado y las cuentas.</p><input type="password" inputmode="numeric" id="passIn" autocomplete="off" aria-label="Contraseña"><div><button class="btn primary" id="passGo">Entrar</button> <button class="btn" data-modo="jugador">Volver</button></div><p class="mini" id="passMsg"></p></div></section>`; setTimeout(()=>$('#passIn')?.focus(),0); return; }
-  if(jug){ document.querySelector('.wrap').classList.remove('ancho'); const r2ok=!!(S.r2pub&&r2()); if(!S.dpPub&&S.tabJ==='despensa') S.tabJ='mi'; if(!r2ok&&S.tabJ==='r2') S.tabJ='mi'; const plok=platosHay(); if(!plok&&S.tabJ==='platos') S.tabJ='mi'; $('#tabs').innerHTML=TABS_J.filter(([k])=>(k!=='despensa'||S.dpPub)&&(k!=='platos'||plok)&&(k!=='r2'||r2ok)).map(([k,n])=>`<button role="tab" aria-selected="${S.tabJ===k}" data-tabj="${k}">${k==='r2'?esc(S.r2.tab||S.r2.titulo||n):n}</button>`).join(''); $('#view').innerHTML=({mi:vMi,indice:vIndice,mificha:vMiFicha,r2:vR2Pub,despensa:vDespensa,platos:vPlatosJ,pabpub:vPabPub,clas:vClas}[S.tabJ]||vMi)(); }
+  if(jug){ document.querySelector('.wrap').classList.remove('ancho'); const r2ok=!!(S.r2pub&&r2()); const dpok=!!(S.dpPub&&rondaVista()==='R1'); if(!dpok&&S.tabJ==='despensa') S.tabJ='mi'; if(!r2ok&&S.tabJ==='r2') S.tabJ='mi'; const plok=platosHay(); if(!plok&&S.tabJ==='platos') S.tabJ='mi'; $('#tabs').innerHTML=TABS_J.filter(([k])=>(k!=='despensa'||dpok)&&(k!=='platos'||plok)&&(k!=='r2'||r2ok)).map(([k,n])=>`<button role="tab" aria-selected="${S.tabJ===k}" data-tabj="${k}">${k==='r2'?esc(S.r2.tab||S.r2.titulo||n):n}</button>`).join(''); $('#view').innerHTML=({mi:vMi,indice:vIndice,mificha:vMiFicha,r2:vR2Pub,despensa:vDespensa,platos:vPlatosJ,pabpub:vPabPub,clas:vClas}[S.tabJ]||vMi)(); }
   else { document.querySelector('.wrap').classList.toggle('ancho',['turnos','rondas','asistencia','config','extras'].includes(S.tab)); renderTabs(); $('#view').innerHTML=({turnos:vTurnos,despensa:vDespensa,pabellon:vPab,rondas:vRondas,mochila:vMochila,fichas:vFichas,asistencia:vAsis,recompensas:vRec,jurado:vJurado,paginas:vPaginas,platos:vPlatos,config:vConfig,extras:vExtras,posts:vPosts}[S.tab]||vPab)(); }
   save(); if(CLOUD.st) cloudMsg(CLOUD.st,CLOUD.bad); }
 
@@ -2002,8 +2011,41 @@ function vMiFicha(){
     <div class="panel"><h3 style="margin:0">Trasfondos</h3>${TT.length?`<table class="trs"><tbody>${tr}</tbody></table>`:'<p class="mini">Tu ficha no tiene trasfondos.</p>'}</div>
     <div class="panel"><h3 style="margin:0">Inventario</h3>${OB.length?`<table class="trs"><tbody>${OB.map(o=>`<tr><td>${esc(o.n)}</td><td class="c">${u.ob[o.k]||0} usos</td></tr>`).join('')}</tbody></table>`:'<p class="mini">Sin objetos cargados.</p>'}
      <p class="mini">¿Falta algo o hay un número mal? Avísale a Hana.</p></div>
-   </div></div></section>`;
+   </div></div>${vHistorial(id)}</section>`;
 }
+// Historial: lo que ya pasó, ronda por ronda (ingrediente y plato de la R1, pareja y truck de la R2, estrellas...)
+function vHistorial(id){ const ORD=Object.keys(RONDAS); const RV=rondaVista(); const iAct=ORD.indexOf(RV); const cl=clasif().find(r=>r.p.id===id)||{per:{}}; const cu=S.cuchara[id]||[];
+  const est=(r,cerrada)=>{ const v=cl.per[r]||0; return `<dt>Estrellas</dt><dd><span class="hist-st">${v}</span>${cerrada?'':' <small class="mini">hasta ahora</small>'}</dd>`; };
+  const cuch=r=>cu.filter(x=>x.r===r).map(x=>`<dt>Cuchara de Oro</dt><dd><span class="chip pos">${x.r==='R4'?'+4':'+2'} · ${x.g?'gastada':'disponible'}</span></dd>`).join('');
+  const cards=[];
+  // Antes de cocinar
+  { const L=[]; if(fu(id).sabe) L.push(`<dt>Turno 1</dt><dd>Averiguaste los gustos de un juez. Lo tienes en "Mi puesto".</dd>`);
+    if(S.t2pub&&S.t2){ const t=t2Sabe(id); if(t) L.push(`<dt>Turno 2</dt><dd>${esc(t)}</dd>`); }
+    if(L.length) cards.push(`<div class="hist-r"><div class="eyebrow">Turnos 1 y 2</div><h3>Antes de cocinar</h3><dl>${L.join('')}</dl></div>`); }
+  // Ronda 1
+  if(iAct>0){ const k=cajaCalc(id); const P=S.platos?.R1; const L=[];
+    if(k){ const i=k.ing; L.push(`<dt>Ingrediente</dt><dd>${ingImg(i.n,34,'margin-right:6px')}Caja nº ${i.n} · <b>${esc(i.nombre)}</b>${k.pend?'':` · ${k.pasa?'domado':'se rebeló'}`}</dd>`); }
+    if(P?.nom?.[id]) L.push(`<dt>Plato</dt><dd><b>${esc(P.nom[id])}</b></dd>`);
+    if(P?.pub&&imgurURL(P.img?.[id])) L.push(`<dt></dt><dd><img alt="" src="${imgurURL(P.img[id])}" style="width:100%;max-width:220px;border-radius:10px;margin-top:4px"></dd>`);
+    L.push(est('R1',true)+cuch('R1'));
+    cards.push(`<div class="hist-r"><div class="eyebrow">Turnos 3 a 5</div><h3>${esc(RONDAS.R1.n)}</h3><dl>${L.join('')}</dl></div>`); }
+  // Ronda 2
+  if(iAct>=1&&r2()&&S.r2pub){ const me=r2Rol(id); const now=RV==='R2'; const L=[];
+    if(me){ const tr=r2Truck(me.i); const comp=BY[me.comp]; L.push(`<dt>Pareja</dt><dd>${comp?`<b>${esc(comp.nombre)}</b>`:'—'} · rol ${me.rol}</dd>`);
+      if(tr) L.push(`<dt>${esc(S.r2.unidad||'Food truck')}</dt><dd><b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}</dd>`);
+      const op=S.r2.jug?.[id]?.op&&r2NOp(S.r2.jug[id].op); if(op) L.push(`<dt>La noche</dt><dd>${esc(op.n)}</dd>`);
+      if(S.r2res&&S.r2.tir){ const c=r2Par(me.i); L.push(`<dt>Clientes</dt><dd><b>${c.cli}</b>${now?' hasta ahora':''}</dd>`); }
+      if(SUSTI[id]) L.push(`<dt>Nota</dt><dd>Entraste en el Turno ${SUSTI[id].desde} para la Limpieza. Las estrellas de esta ronda no cuentan para ti.</dd>`);
+      else L.push(est('R2',!now)); }
+    else L.push(`<dt></dt><dd class="mini">No jugaste esta ronda.</dd>`);
+    L.push(cuch('R2'));
+    cards.push(`<div class="hist-r ${now?'now':''}">${now?'<span class="hist-tag">En curso</span>':''}<div class="eyebrow">Turnos 6 a 10</div><h3>${esc(RONDAS.R2.n)}</h3><dl>${L.join('')}</dl></div>`); }
+  // Rondas siguientes
+  ORD.slice(Math.max(2,iAct)).forEach(r=>{ const now=r===RV; const v=cl.per[r]||0;
+    cards.push(`<div class="hist-r ${now?'now':'prox'}">${now?'<span class="hist-tag">En curso</span>':''}<div class="eyebrow">${now?'Ahora':'Próximamente'}</div><h3>${esc(RONDAS[r].n)}</h3>${now?`<dl>${est(r,false)}${cuch(r)}</dl>`:'<p class="mini" style="margin:0">Todavía no empezó.</p>'}</div>`); });
+  const viejas=Object.entries(S.tablasPublicadas||{}).filter(([t])=>Number(t)<Number(S.turno)).reverse().filter(([,t])=>t.porPJ?.[id]?.length);
+  const tablas=viejas.length?`<details style="margin-top:14px"><summary class="btn" style="display:inline-block">Tablas de turnos anteriores (${viejas.length})</summary>${viejas.map(([turno,t])=>`<div class="panel" style="margin-top:10px"><div class="eyebrow">Turno ${esc(turno)}</div><h3 style="margin:2px 0 6px">${esc(t.titulo)}</h3>${t.porPJ[id].map(campos=>'<dl class="tt-fila">'+campos.map(([n,v])=>'<dt>'+esc(n)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>').join('')}</div>`).join('')}</details>`:'';
+  return `<div class="panel" style="margin-top:18px"><div class="eyebrow">Ronda por ronda</div><h2 style="margin:2px 0 0">Historial</h2><p class="mini" style="margin:4px 0 0">Lo que ya pasó en el concurso: tu ingrediente, tu plato, tus parejas, tus trucks y tus estrellas.</p><div class="hist">${cards.join('')}</div>${tablas}</div>`; }
 
 function pizarra(){ const z=S.pizarra||{}; if(!z.msg&&!z.lim&&!z.prueba) return '';
   return `<div class="pizarra" role="note" aria-label="Pizarrón de la cocina"><div class="pz-k">El pizarrón de la cocina</div>${z.prueba?`<div class="pz-t">${esc(z.prueba)}</div>`:''}${z.msg?`<div class="pz-m">${esc(z.msg)}</div>`:''}${z.lim?`<div class="pz-d">Fecha límite del turno: <b>${esc(z.lim)}</b></div>`:''}<span class="pz-chalk"></span></div>`; }
@@ -2116,9 +2158,9 @@ function vMi(){
     <div class="panel"><div class="eyebrow">Lo que averiguó</div><h2>Lo que sabe tu PJ</h2>
       ${fu(p.id).sabe?`<div class="letter" style="margin-top:10px;white-space:pre-wrap">${esc(fu(p.id).sabe)}</div>`:'<p class="sub">Todavía no hay nada. Hana te lo contará cuando resuelva tu tirada.</p>'}</div>
     ${misTablas(p.id)}
-    ${(()=>{ if(!S.r2pub||!r2()) return ''; const me=r2Rol(p.id); if(!me) return ''; const tr=r2Truck(me.i); return `<div class="panel"><div class="eyebrow">${esc(S.r2.titulo||'Ronda 2')} · Rol ${me.rol}</div><h2>Con ${esc(BY[me.comp]?.nombre||'—')}</h2><p class="sub">${tr?`${esc(S.r2.unidad||'Destino')}: <b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}`:'Todavía no les tocó '+esc((S.r2.unidad||'destino').toLowerCase())+'.'}</p><button class="btn" data-tabj="r2">Ver tus tiradas</button></div>`; })()}
-    ${S.t2pub&&S.t2?`<div class="panel"><div class="eyebrow">Turno 2 · La ronda de Rupert</div><h2>Lo que te dijo Rupert</h2><div class="letter" style="margin-top:10px">${esc(t2Sabe(p.id))}</div></div>`:''}
-    ${(()=>{ const k=cajaCalc(p.id); if(!k) return `<div class="panel"><div class="eyebrow">Ronda 1</div><h2>Tu Caja Misteriosa</h2><p class="sub">Tira 1d50 en tu post para descubrir tu ingrediente.</p></div>`; const i=k.ing;
+    ${(()=>{ if(!S.r2pub||!r2()||rondaVista()!=='R2') return ''; const me=r2Rol(p.id); if(!me) return ''; const tr=r2Truck(me.i); return `<div class="panel"><div class="eyebrow">${esc(S.r2.titulo||'Ronda 2')} · Rol ${me.rol}</div><h2>Con ${esc(BY[me.comp]?.nombre||'—')}</h2><p class="sub">${tr?`${esc(S.r2.unidad||'Destino')}: <b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}`:'Todavía no les tocó '+esc((S.r2.unidad||'destino').toLowerCase())+'.'}</p><button class="btn" data-tabj="r2">Ver tus tiradas</button></div>`; })()}
+    ${S.t2pub&&S.t2&&Number(S.turno)<=3?`<div class="panel"><div class="eyebrow">Turno 2 · La ronda de Rupert</div><h2>Lo que te dijo Rupert</h2><div class="letter" style="margin-top:10px">${esc(t2Sabe(p.id))}</div></div>`:''}
+    ${(()=>{ if(rondaVista()!=='R1') return ''; const k=cajaCalc(p.id); if(!k) return `<div class="panel"><div class="eyebrow">Ronda 1</div><h2>Tu Caja Misteriosa</h2><p class="sub">Tira 1d50 en tu post para descubrir tu ingrediente.</p></div>`; const i=k.ing;
       return `<div class="panel"><div class="eyebrow">Ronda 1 · Caja nº ${i.n}</div><h2>${esc(i.nombre)}</h2>${ingImg(i.n,140,'display:block;margin:8px auto 0')}<div class="letter" style="margin-top:10px">${esc(i.desc)}</div>
         <p style="margin:10px 0 0">Para domarlo: <b>${esc(i.tirada)}</b> contra <b>${i.dif}</b>. Si lo consigues, <span class="chip pos">+${i.ok}</span> a tu Base; si no, <span class="chip neg">${i.ko}</span>.</p>
         ${k.pend?'':`<p style="margin:6px 0 0">Sacaste <b>${k.total}</b>: <span class="res ${k.pasa?'r-det':'r-falso'}">${k.pasa?'¡Domado!':'Se rebeló'}</span></p>`}</div>`; })()}
@@ -2128,9 +2170,9 @@ function vMi(){
     <div class="panel"><h2>Tus Estrellas</h2><div class="kpis" style="margin-top:10px"><div class="kpi"><b class="num">${mine.tot}</b><span>en total</span></div><div class="kpi"><b class="num">${pos}º</b><span>de ${PJS.length}</span></div></div>
       <table class="rank" style="margin-top:10px"><tbody>${Object.entries(RONDAS).map(([k,v])=>`<tr><td>${v.n}</td><td class="r num">${mine.per[k]||'·'}</td></tr>`).join('')}</tbody></table></div>
     <div class="panel"><h2>Tu mochila</h2>
-      <p class="eyebrow" style="margin:10px 0 4px">Ventajas y penalizadores</p><div>${km.map(e=>`<span class="chip ${e.v>0?'pos':'neg'}" title="${esc(e.txt||'')}">${e.v>0?'+':''}${e.v} ${FASES[e.fase]} · ${e.rondas==='todas'?'si respetas el gusto':e.rondas.join('-')}</span>`).join('')||'<span class="mini">Nada por ahora</span>'}</div>
+      <p class="eyebrow" style="margin:10px 0 4px">Ventajas y penalizadores</p><div>${km.filter(e=>{ if(e.rondas==='todas') return true; const O=Object.keys(RONDAS), i=O.indexOf(rondaVista()); return e.rondas.some(r=>O.indexOf(r)>=i); }).map(e=>`<span class="chip ${e.v>0?'pos':'neg'}" title="${esc(e.txt||'')}">${e.v>0?'+':''}${e.v} ${FASES[e.fase]} · ${e.rondas==='todas'?'si respetas el gusto':e.rondas.join('-')}</span>`).join('')||'<span class="mini">Nada por ahora</span>'}</div>
       <p class="eyebrow" style="margin:12px 0 4px">Cucharas de Oro</p><div>${cu.length?cu.map(x=>`<span class="chip ${x.g?'':'pos'}">${x.r} ${x.r==='R4'?'+4':'+2'} · ${x.g?'gastada':'disponible'}</span>`).join(''):'<span class="mini">Aún ninguna</span>'}</div>
-      <p class="eyebrow" style="margin:12px 0 4px">Rescate con Estilo</p><div class="mini">${resc?'Ya lo usaste en esta ronda.':'Disponible una vez en esta ronda.'}</div></div>
+      ${rondaVista()==='R2'?'':`<p class="eyebrow" style="margin:12px 0 4px">Rescate con Estilo</p><div class="mini">${resc?'Ya lo usaste en esta ronda.':'Disponible una vez en esta ronda.'}</div>`}<p class="mini" style="margin:12px 0 0">Lo de rondas anteriores (ingrediente, plato, truck…) está en <a href="#" data-goto="mificha" style="color:var(--terra);font-weight:700">Mi ficha › Historial</a>.</p></div>
     <div class="panel"><h2>Tus grageas</h2><p style="margin:6px 0 0"><b class="num" style="font-family:var(--display);font-size:22px;color:var(--terra-ink)">${R.gr}</b> por turnos hasta ahora</p><p class="mini">${R.rap} rápidos · ${R.nor} a tiempo · ${R.len} lentos</p></div>
    </div></div></section>`;
 }
@@ -2148,7 +2190,9 @@ const IDX_TURNOS=[
  {g:'r1',n:5,t:'Bajo las campanas',d:'Las campanas de cristal esperan en cada puesto. Toca que los platos se dejen ver.',u:'t37947p165-magic-chef-acontecimiento#740667'},
  {g:'r2',n:6,t:'A la calle',d:'La Caja Misteriosa tiene ganadores. Mañana, la cocina sale a la nieve.',u:'t37947p195-magic-chef-acontecimiento#741152'},
  {g:'r2',n:7,t:'Se levantan las persianas',d:'Diez trucks, una plaza nevada y una carta sin firma en la radio.',u:'t37947p225-magic-chef-acontecimiento#741662'},
- {g:'r2',n:8,t:'La cola llega hasta la fuente',d:'Mediodía en la plaza, admiradoras en primera fila y un invernadero que abre sus puertas.',u:'t37947p270-magic-chef-acontecimiento#742092'}];
+ {g:'r2',n:8,t:'La cola llega hasta la fuente',d:'Mediodía en la plaza, admiradoras en primera fila y un invernadero que abre sus puertas.',u:'t37947p270-magic-chef-acontecimiento#742092'},
+ {g:'r2',n:9,t:'Dos grados bajo cero y la caja llena',d:'La cola rodea la fuente: toca cobrar, despachar y sonreír.',u:'t37947p300-magic-chef-acontecimiento#742625'},
+ {g:'r2',n:10,t:'Persianas abajo y a fregar',d:'Se acabó la cola y llegan los cacharros. La profesora Vael huele la grasa vieja.',u:'t37947p330-magic-chef-acontecimiento#743116'}];
 const IX_SVG={
  gorro:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-3.5-.6-5-3.3-4.2-6 .9-2.8 3.9-3.8 6.2-2.7C11.8 7.4 13.7 6 16 6s4.2 1.4 5 4.3c2.3-1.1 5.3-.1 6.2 2.7.8 2.7-.7 5.4-4.2 6"/><path d="M9 18v7h14v-7"/><path d="M9 22h14"/></svg>',
  olla:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h20v7a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z"/><path d="M3 15h3M26 15h3M10 14v-1.5a6 6 0 0 1 12 0V14"/><path d="M13 3c-1 1.3 1 2.2 0 3.5M17 3c-1 1.3 1 2.2 0 3.5"/></svg>',
