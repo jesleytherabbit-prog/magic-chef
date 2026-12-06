@@ -2031,8 +2031,8 @@ function vHistorial(id){ const ORD=Object.keys(RONDAS); const RV=rondaVista(); c
     cards.push(`<div class="hist-r"><div class="eyebrow">Turnos 3 a 5</div><h3>${esc(RONDAS.R1.n)}</h3><dl>${L.join('')}</dl></div>`); }
   // Ronda 2
   if(iAct>=1&&r2()&&S.r2pub){ const me=r2Rol(id); const now=RV==='R2'; const L=[];
-    if(me){ const tr=r2Truck(me.i); const comp=BY[me.comp]; L.push(`<dt>Pareja</dt><dd>${comp?`<b>${esc(comp.nombre)}</b>`:'—'} · rol ${me.rol}</dd>`);
-      if(tr) L.push(`<dt>${esc(S.r2.unidad||'Food truck')}</dt><dd><b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}</dd>`);
+    if(me){ const tr=r2Truck(me.i); const comp=BY[me.comp]; L.push(`<dt>Pareja</dt><dd>${comp?`<b>${esc(comp.nombre)}</b>`:'—'}</dd>`);
+      if(tr) L.push(`<dt>${esc(S.r2.unidad||'Food truck')}</dt><dd><img alt="" src="trucks/${String(tr.n).padStart(2,'0')}.png" onerror="this.remove()" style="width:42px;height:auto;vertical-align:middle;margin-right:6px;image-rendering:pixelated"><b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}</dd>`);
       const op=S.r2.jug?.[id]?.op&&r2NOp(S.r2.jug[id].op); if(op) L.push(`<dt>La noche</dt><dd>${esc(op.n)}</dd>`);
       if(S.r2res&&S.r2.tir){ const c=r2Par(me.i); L.push(`<dt>Clientes</dt><dd><b>${c.cli}</b>${now?' hasta ahora':''}</dd>`); }
       if(SUSTI[id]) L.push(`<dt>Nota</dt><dd>Entraste en el Turno ${SUSTI[id].desde} para la Limpieza. Las estrellas de esta ronda no cuentan para ti.</dd>`);
@@ -2158,7 +2158,7 @@ function vMi(){
     <div class="panel"><div class="eyebrow">Lo que averiguó</div><h2>Lo que sabe tu PJ</h2>
       ${fu(p.id).sabe?`<div class="letter" style="margin-top:10px;white-space:pre-wrap">${esc(fu(p.id).sabe)}</div>`:'<p class="sub">Todavía no hay nada. Hana te lo contará cuando resuelva tu tirada.</p>'}</div>
     ${misTablas(p.id)}
-    ${(()=>{ if(!S.r2pub||!r2()||rondaVista()!=='R2') return ''; const me=r2Rol(p.id); if(!me) return ''; const tr=r2Truck(me.i); return `<div class="panel"><div class="eyebrow">${esc(S.r2.titulo||'Ronda 2')} · Rol ${me.rol}</div><h2>Con ${esc(BY[me.comp]?.nombre||'—')}</h2><p class="sub">${tr?`${esc(S.r2.unidad||'Destino')}: <b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}`:'Todavía no les tocó '+esc((S.r2.unidad||'destino').toLowerCase())+'.'}</p><button class="btn" data-tabj="r2">Ver tus tiradas</button></div>`; })()}
+    ${(()=>{ if(!S.r2pub||!r2()||rondaVista()!=='R2') return ''; const me=r2Rol(p.id); if(!me) return ''; const tr=r2Truck(me.i); return `<div class="panel"><div class="eyebrow">${esc(S.r2.titulo||'Ronda 2')}</div><h2>Con ${esc(BY[me.comp]?.nombre||'—')}</h2><p class="sub">${tr?`${esc(S.r2.unidad||'Destino')}: <b>${esc(tr.nombre)}</b>${tr.comida?' · '+esc(tr.comida):''}`:'Todavía no les tocó '+esc((S.r2.unidad||'destino').toLowerCase())+'.'}</p><button class="btn" data-tabj="r2">Ver tus tiradas</button></div>`; })()}
     ${S.t2pub&&S.t2&&Number(S.turno)<=3?`<div class="panel"><div class="eyebrow">Turno 2 · La ronda de Rupert</div><h2>Lo que te dijo Rupert</h2><div class="letter" style="margin-top:10px">${esc(t2Sabe(p.id))}</div></div>`:''}
     ${(()=>{ if(rondaVista()!=='R1') return ''; const k=cajaCalc(p.id); if(!k) return `<div class="panel"><div class="eyebrow">Ronda 1</div><h2>Tu Caja Misteriosa</h2><p class="sub">Tira 1d50 en tu post para descubrir tu ingrediente.</p></div>`; const i=k.ing;
       return `<div class="panel"><div class="eyebrow">Ronda 1 · Caja nº ${i.n}</div><h2>${esc(i.nombre)}</h2>${ingImg(i.n,140,'display:block;margin:8px auto 0')}<div class="letter" style="margin-top:10px">${esc(i.desc)}</div>
