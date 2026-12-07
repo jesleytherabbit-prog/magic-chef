@@ -473,6 +473,30 @@ table.work.r2-t th[scope=row]{background:var(--card);color:inherit;font-family:i
 @media (max-width:560px){.ix-hero h2{font-size:23px}.ix-now{flex-wrap:wrap}.ix-now i{margin-left:0}.ix-grp{margin-left:56px}}
 @media (prefers-reduced-motion:reduce){.ix-pulse{animation:none}.ix-card,.ix-t .ix-body,.ix-med{transition:none}}
 .inact{opacity:.5;filter:grayscale(1)} .inact-t{font-size:11px;font-style:italic;color:#8A7A66}
+/* ===== Navidad (se activa sola del 1 de diciembre al 10 de enero; ver NAVIDAD en el script) ===== */
+.navidad .wrap{position:relative}
+.navidad .wrap::before{content:"";display:block;height:30px;margin:-6px 0 6px;background:url(navidad/lucecitas-tira.png) repeat-x left center/auto 30px;image-rendering:pixelated;animation:nv-luz 2.4s steps(2) infinite}
+@keyframes nv-luz{50%{filter:brightness(1.25) saturate(1.2)}}
+.navidad header.top{position:relative;margin-top:16px;z-index:2}
+.navidad header.top::before{content:"";position:absolute;left:10px;right:10px;top:-20px;height:40px;background:url(navidad/guirnalda-tira.png) repeat-x left top/auto 40px;image-rendering:pixelated;pointer-events:none}
+.navidad header.top::after{content:"";position:absolute;left:18px;right:18px;bottom:-20px;height:22px;background:url(navidad/carambanos.png) repeat-x left top/auto 22px;image-rendering:pixelated;pointer-events:none;opacity:.9}
+.navidad nav.tabs{margin-top:28px}
+.navidad .brand h1{position:relative}
+.navidad .brand h1::before{content:"";position:absolute;left:-12px;top:-17px;width:34px;height:24px;background:url(navidad/gorro-noel.png) center/contain no-repeat;transform:rotate(-22deg);image-rendering:pixelated}
+.me-ph,.fh-ph{position:relative;display:block}
+.navidad .me-ph::after{content:"";position:absolute;left:-20px;top:-30px;width:82px;height:56px;background:url(navidad/gorro-noel.png) center/contain no-repeat;transform:rotate(-16deg);image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.navidad .fh-ph::after{content:"";position:absolute;left:-14px;top:-22px;width:62px;height:42px;background:url(navidad/gorro-noel.png) center/contain no-repeat;transform:rotate(-16deg);image-rendering:pixelated;pointer-events:none}
+.navidad .pizarra{margin-top:14px}
+.navidad .pizarra::before{content:"";position:absolute;left:26px;top:-30px;width:150px;height:56px;background:url(navidad/nieve-monton.png) center bottom/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+.navidad .pizarra::after{content:"";position:absolute;right:22px;top:-26px;width:70px;height:66px;background:url(navidad/corona.png) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+#nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#nieve img{position:absolute;top:-40px;width:18px;opacity:.55;image-rendering:pixelated;animation:nv-cae linear infinite}
+@keyframes nv-cae{to{transform:translate3d(var(--dx,30px),110vh,0) rotate(360deg)}}
+.navidad .wrap{z-index:1}
+#jengibre{position:fixed;right:14px;bottom:-14px;width:54px;z-index:3;pointer-events:none;image-rendering:pixelated;transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+@media (max-width:640px){#jengibre{width:40px}.navidad .pizarra::after{width:52px;height:50px}}
+@media (prefers-reduced-motion:reduce){#nieve{display:none}.navidad .wrap::before{animation:none}}
+@media print{#nieve,#jengibre{display:none}}
 </style>
 
 <div class="wrap">
@@ -1965,7 +1989,7 @@ function vFichas(){
   return `<section class="view"><div class="panel"><div class="eyebrow">Fichas de los concursantes</div><h2>Ficha y recursos de partida</h2><p class="sub">Elige un concursante. Los contadores son de todo el acontecimiento: lo que se gasta no vuelve.</p><div class="pick">${pick}</div></div>${vFichasForo()}
   <div class="grid2" style="margin-top:18px">
    <div style="display:grid;gap:18px;align-content:start">
-    <div class="panel"><div class="fhead"><img alt="" src="${foto(id)}"><div><div class="eyebrow">Puesto ${p.puesto}</div><h2 style="margin:2px 0">${esc(p.nombre)}</h2><div class="mini">${esc(p.tag)}</div>
+    <div class="panel"><div class="fhead"><span class="fh-ph"><img alt="" src="${foto(id)}"></span><div><div class="eyebrow">Puesto ${p.puesto}</div><h2 style="margin:2px 0">${esc(p.nombre)}</h2><div class="mini">${esc(p.tag)}</div>
       <div class="mini-in"><label class="mini">Usuario <input type="text" data-ftx="${id}" data-k="usuario" value="${esc(u.usuario||'')}" placeholder="quién lo lleva" style="width:150px"></label><label class="mini"><input type="checkbox" data-renu="${id}" ${S.renuncia[id]?'checked':''}> Renuncia al premio</label></div>
       <div class="mini-in"><label class="mini" style="flex:1">Foto (enlace de Imgur) <input type="url" data-ftx="${id}" data-k="img" value="${esc(u.img||'')}" placeholder="https://i.imgur.com/….png" style="width:100%;min-width:180px"></label>${u.img?`<button class="xbtn" data-fimgx="${id}" title="Volver a la foto original" aria-label="Quitar foto">×</button>`:''}</div>
       ${u.img&&!imgurURL(u.img)?'<p class="mini" style="color:var(--bad);margin:4px 0 0">Ese enlace no parece una imagen. Usa el enlace directo (botón derecho → copiar dirección de la imagen).</p>':''}</div></div>
@@ -2002,7 +2026,7 @@ function vMiFicha(){
   const OB=fObj(id);
   return `<section class="view ro"><div class="grid2">
    <div style="display:grid;gap:18px;align-content:start">
-    <div class="panel"><div class="fhead"><img alt="" src="${foto(id)}"><div><div class="eyebrow">Puesto ${p.puesto}</div><h2 style="margin:2px 0">${esc(p.nombre)}</h2><div class="mini">${esc(p.tag)}${u.usuario?' · '+esc(u.usuario):''}</div></div></div>
+    <div class="panel"><div class="fhead"><span class="fh-ph"><img alt="" src="${foto(id)}"></span><div><div class="eyebrow">Puesto ${p.puesto}</div><h2 style="margin:2px 0">${esc(p.nombre)}</h2><div class="mini">${esc(p.tag)}${u.usuario?' · '+esc(u.usuario):''}</div></div></div>
      <h3 style="margin:14px 0 0">Atributos</h3><div class="attrs">${ATL.map((n,i)=>`<label>${ATA[i]}<input type="text" value="${fAt(id,i)??'?'}" readonly tabindex="-1" title="${n}"></label>`).join('')}</div></div>
     <div class="panel"><h3 style="margin:0">Lo que te queda</h3><p class="mini" style="margin:4px 0 0">Lo que gastes en Magic Chef no vuelve hasta que termine el acontecimiento.</p><div class="ctrs">${res}</div></div>
     <div class="panel"><h3 style="margin:0">Habilidades</h3><div class="skl">${on.map(s=>`<div><span>${esc(s.n)} <span class="mini">${LVN[s.l]||s.l}</span></span><span>${ATA[s.a]} ${fAt(id,s.a)??'?'} + ${s.l} = <b>${tot(s)}</b></span></div>`).join('')||'<span class="mini">Sin habilidades entrenadas.</span>'}</div></div>
@@ -2153,7 +2177,7 @@ function vMi(){
   return `<section class="view">
    
    ${faseBanner()?`<div style="margin-bottom:18px">${faseBanner()}</div>`:''}${pizarra()?`<div style="margin-bottom:18px">${pizarra()}</div>`:''}<div class="grid2"><div style="display:grid;gap:18px;align-content:start">
-    <div class="panel me"><img alt="" src="${foto(p.id)}"><div><div class="eyebrow">Puesto ${p.puesto} · ${hilera}</div><h2>${esc(p.nombre)}</h2><div class="script">${esc(p.tag)}</div>
+    <div class="panel me"><span class="me-ph"><img alt="" src="${foto(p.id)}"></span><div><div class="eyebrow">Puesto ${p.puesto} · ${hilera}</div><h2>${esc(p.nombre)}</h2><div class="script">${esc(p.tag)}</div>
       <div class="neigh">${near.map(q=>chip(q,'A tu lado')).join('')}${chip(front,'Enfrente')}</div></div></div>
     <div class="panel"><div class="eyebrow">Lo que averiguó</div><h2>Lo que sabe tu PJ</h2>
       ${fu(p.id).sabe?`<div class="letter" style="margin-top:10px;white-space:pre-wrap">${esc(fu(p.id).sabe)}</div>`:'<p class="sub">Todavía no hay nada. Hana te lo contará cuando resuelva tu tirada.</p>'}</div>
@@ -2414,4 +2438,14 @@ lastStr=''; save();
 if(UNLOCK) cloudLoadMaster();
 else fbGet(DOC_PUB).then(o=>{ if(o&&!UNLOCK){ aplicarEstado(o,false); render(); } }).catch(()=>{
   if(location.protocol.startsWith('http')) fetch('estado.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{ if(o&&!UNLOCK){ aplicarEstado(o,false); render(); } }).catch(()=>{}); });
+
+// ===== Navidad: decoración automática del 1 de diciembre al 10 de enero =====
+const NAVIDAD=(()=>{ const d=new Date(), m=d.getMonth(), dd=d.getDate(); return m===11||(m===0&&dd<=10); })();
+function navidadDeco(){ if(!NAVIDAD) return; document.body.classList.add('navidad');
+  if(!document.getElementById('nieve')){ const n=document.createElement('div'); n.id='nieve'; n.setAttribute('aria-hidden','true');
+    const C=['copo-1','copo-2','copo-3']; let h=''; for(let i=0;i<14;i++){ const x=Math.round(Math.random()*100), dur=(14+Math.random()*16).toFixed(1), del=(-Math.random()*30).toFixed(1), w=10+Math.round(Math.random()*12), dx=Math.round(Math.random()*80-40);
+      h+=`<img alt="" src="navidad/${C[i%3]}.png" style="left:${x}%;width:${w}px;animation-duration:${dur}s;animation-delay:${del}s;--dx:${dx}px">`; }
+    n.innerHTML=h; document.body.prepend(n); }
+  if(!document.getElementById('jengibre')){ const g=document.createElement('img'); g.id='jengibre'; g.alt=''; g.src='navidad/galleta-jengibre.png'; document.body.appendChild(g); } }
+navidadDeco();
 </script>
