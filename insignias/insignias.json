@@ -418,6 +418,271 @@
    "cita": "Dos cocineros, una ventanilla y ni un solo plato tirado.",
    "la_tienen": [],
    "img": "pareja-de-oro.png"
+  },
+  {
+   "id": "pescado-al-vuelo",
+   "nombre": "Pescado al vuelo",
+   "juez": "tuck",
+   "ronda": "Ronda 2",
+   "como": "Sacar un 25 en Rapidez: cinco grados y +55 clientes de una sola vez.",
+   "cita": "El señor Tuck dejó de escribir. En el señor Tuck, eso es un aplauso.",
+   "la_tienen": [
+    "woojin"
+   ],
+   "img": "pescado-al-vuelo.png"
+  },
+  {
+   "id": "sin-abrir-la-boca",
+   "nombre": "Sin abrir la boca",
+   "juez": "tuck",
+   "ronda": "Ronda 2",
+   "como": "Pasar los pedidos con Loquitur.",
+   "cita": "El alcalde no habla. El alcalde despacha.",
+   "la_tienen": [
+    "logan"
+   ],
+   "img": "sin-abrir-la-boca.png"
+  },
+  {
+   "id": "fuego-azul",
+   "nombre": "Fuego azul",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Apagar la llamarada del dragón de cobre.",
+   "cita": "El gas estaba abierto. El señor Stevenson, no. (Rupert)",
+   "la_tienen": [
+    "robert"
+   ],
+   "img": "fuego-azul.png"
+  },
+  {
+   "id": "el-cambio-no-es-caridad",
+   "nombre": "El cambio no es caridad",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Discutir de política con un cliente por el cambio.",
+   "cita": "En esta plaza el cambio no es caridad: es el cambio. (Rupert)",
+   "la_tienen": [
+    "maximilian"
+   ],
+   "img": "el-cambio-no-es-caridad.png"
+  },
+  {
+   "id": "humo-de-la-suerte",
+   "nombre": "Humo de la suerte",
+   "juez": "tuck",
+   "ronda": "Ronda 2",
+   "como": "Llenar el truck de Nebula Alchimia dorada.",
+   "cita": "Es la primera vez que entro en un truck y me dan ganas de ganar a las cartas. (Tuck)",
+   "la_tienen": [
+    "elizabeth"
+   ],
+   "img": "humo-de-la-suerte.png"
+  },
+  {
+   "id": "por-que-no-hace-pum",
+   "nombre": "¿Por qué no hace pum?",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Esperar que algo explote.",
+   "cita": "Travis sigue esperando el pum. (Rupert)",
+   "la_tienen": [
+    "travis"
+   ],
+   "img": "por-que-no-hace-pum.png"
+  },
+  {
+   "id": "nieve-turquesa",
+   "nombre": "Nieve turquesa",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Cambiarle el color a la plaza.",
+   "cita": "Es la primera vez que piso una plaza de otro color. (Rupert)",
+   "la_tienen": [
+    "emma"
+   ],
+   "img": "nieve-turquesa.png"
+  },
+  {
+   "id": "detras-de-steven",
+   "nombre": "Detrás de Steven",
+   "juez": "pipsy",
+   "ronda": "Ronda 2",
+   "como": "Salir corriendo tras su perro al cierre.",
+   "cita": "Pipsy guardó el delantal en el gancho.",
+   "la_tienen": [
+    "elle"
+   ],
+   "img": "detras-de-steven.png"
+  },
+  {
+   "id": "fila-unica",
+   "nombre": "Fila única",
+   "juez": "tuck",
+   "ronda": "Ronda 2",
+   "como": "El murito de tierra que nadie se atrevió a cruzar.",
+   "cita": "Ni en Hogwarts hacían cola tan derechos. (Tuck)",
+   "la_tienen": [
+    "ileen"
+   ],
+   "img": "fila-unica.png"
+  },
+  {
+   "id": "ahora-es-un-sueldo",
+   "nombre": "Ahora es un sueldo",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Pasar de nervioso a disciplinado.",
+   "cita": "Ha dejado de ser un examen. Ahora es un sueldo. (Rupert)",
+   "la_tienen": [
+    "miguel"
+   ],
+   "img": "ahora-es-un-sueldo.png"
+  },
+  {
+   "id": "avioncito-de-papel",
+   "nombre": "Avioncito de papel",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Las comandas en avioncitos y la mejor publicidad muda.",
+   "cita": "La mejor cuña de la mañana, y sin decir una palabra. (Rupert)",
+   "la_tienen": [
+    "amanda"
+   ],
+   "img": "avioncito-de-papel.png"
+  },
+  {
+   "id": "sopa-francesa",
+   "nombre": "Sopa francesa",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Defender a su compañera con una sola frase.",
+   "cita": "¿Y qué si le echaste la sopa encima a una señora? (Nick)",
+   "la_tienen": [
+    "nick"
+   ],
+   "img": "sopa-francesa.png"
+  },
+  {
+   "id": "orquidea-celeste",
+   "nombre": "Orquídea celeste",
+   "juez": "vael",
+   "ronda": "Ronda 2",
+   "como": "Consolar a una adolescente con el corazón roto.",
+   "cita": "San Mungo me quiere sana. (Vael)",
+   "la_tienen": [
+    "derek"
+   ],
+   "img": "orquidea-celeste.png"
+  },
+  {
+   "id": "voz-bajisima",
+   "nombre": "Voz bajísima",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Confesar que Las Tres Escobas no está tan mal.",
+   "cita": "Esta radio tiene muy buen oído. (Rupert)",
+   "la_tienen": [
+    "volker"
+   ],
+   "img": "voz-bajisima.png"
+  },
+  {
+   "id": "logica-de-piscis",
+   "nombre": "Lógica de piscis",
+   "juez": "pommeroy",
+   "ronda": "Ronda 2",
+   "como": "Cuatro filas según el número de platos.",
+   "cita": "No entiendo el sistema. Funciona. (Pommeroy)",
+   "la_tienen": [
+    "owein"
+   ],
+   "img": "logica-de-piscis.png"
+  },
+  {
+   "id": "los-harrisonistas",
+   "nombre": "Los Harrisonistas",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Tener club de fans con nombre oficial.",
+   "cita": "Suena a sociedad secreta. (Rupert)",
+   "la_tienen": [
+    "jennifer"
+   ],
+   "img": "los-harrisonistas.png"
+  },
+  {
+   "id": "honestidad",
+   "nombre": "Honestidad",
+   "juez": "pommeroy",
+   "ronda": "Ronda 2",
+   "como": "Abrir la cajita del lazo borgoña delante de todos.",
+   "cita": "No es un ingrediente, pero se agradece. (Pommeroy)",
+   "la_tienen": [
+    "robin"
+   ],
+   "img": "honestidad.png"
+  },
+  {
+   "id": "solo-ante-el-truck",
+   "nombre": "Solo ante el truck",
+   "juez": "tuck",
+   "ronda": "Ronda 2",
+   "como": "Llevar el truck solo sin quejarse.",
+   "cita": "Nadie le ha oído quejarse. Apuntado queda. (Rupert)",
+   "la_tienen": [
+    "hiraki"
+   ],
+   "img": "solo-ante-el-truck.png"
+  },
+  {
+   "id": "cuatro-vampiros",
+   "nombre": "Cuatro vampiros asintieron",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Rectificar en antena lo de las reservas de sangre.",
+   "cita": "Las reservas están perfectamente controladas.",
+   "la_tienen": [
+    "irina"
+   ],
+   "img": "cuatro-vampiros.png"
+  },
+  {
+   "id": "te-he-pillado",
+   "nombre": "¡Te he pillado!",
+   "juez": "pipsy",
+   "ronda": "Ronda 2",
+   "como": "Cazar la cuchara encantada.",
+   "cita": "La cuchara no ha hecho declaraciones.",
+   "la_tienen": [
+    "winter"
+   ],
+   "img": "te-he-pillado.png"
+  },
+  {
+   "id": "voluntario-de-la-calle",
+   "nombre": "Voluntario de la calle",
+   "juez": "rupert",
+   "ronda": "Ronda 2",
+   "como": "Que te recluten para fregar en tu primer día.",
+   "cita": "Se aprende fregando. (Rupert)",
+   "la_tienen": [
+    "mark"
+   ],
+   "img": "voluntario-de-la-calle.png"
+  },
+  {
+   "id": "para-siempre",
+   "nombre": "Para siempre",
+   "juez": "vael",
+   "ronda": "Ronda 2",
+   "como": "Llegar a los 10 brotes con Vael.",
+   "cita": "Todo lo que vale la pena crece despacio. (Vael)",
+   "la_tienen": [
+    "irina",
+    "robert"
+   ],
+   "img": "para-siempre.png"
   }
  ]
 }
