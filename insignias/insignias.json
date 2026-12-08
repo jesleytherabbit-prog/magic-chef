@@ -380,13 +380,45 @@
    "img": "justo-a-tiempo.png"
   },
   {
+   "id": "cuchara-de-oro-r2",
+   "nombre": "Cuchara de Oro",
+   "juez": "oro",
+   "ronda": "Ronda 2",
+   "como": "Ganar el festival de invierno de los food trucks.",
+   "cita": "Cinco clientes. Una familia que pasa por delante y decide quedarse. (Tuck)",
+   "la_tienen": [
+    "logan",
+    "woojin"
+   ],
+   "img": "cuchara-de-oro-r2.png"
+  },
+  {
    "id": "cliente-cien",
    "nombre": "Cliente número 100",
    "juez": "festival",
    "ronda": "Ronda 2",
    "como": "Que tu truck atienda a su cliente número cien.",
    "cita": "Gente que paga, gente que se queja y gente que repite. (Tuck)",
-   "la_tienen": [],
+   "la_tienen": [
+    "logan",
+    "woojin",
+    "robert",
+    "maximilian",
+    "elizabeth",
+    "travis",
+    "emma",
+    "elle",
+    "ileen",
+    "miguel",
+    "derek",
+    "volker",
+    "irina",
+    "winter",
+    "amanda",
+    "nick",
+    "owein",
+    "jennifer"
+   ],
    "img": "cliente-cien.png"
   },
   {
@@ -396,7 +428,24 @@
    "ronda": "Ronda 2",
    "como": "Llegar a las 12 estrellas del festival.",
    "cita": "Una cocina del tamaño de un armario, y la plaza entera haciendo cola.",
-   "la_tienen": [],
+   "la_tienen": [
+    "logan",
+    "woojin",
+    "robert",
+    "maximilian",
+    "elizabeth",
+    "travis",
+    "emma",
+    "elle",
+    "ileen",
+    "miguel",
+    "derek",
+    "volker",
+    "irina",
+    "winter",
+    "amanda",
+    "nick"
+   ],
    "img": "truck-lleno.png"
   },
   {
@@ -406,7 +455,17 @@
    "ronda": "Ronda 2",
    "como": "Superar la limpieza con grados de éxito.",
    "cita": "Una cocina pequeña no es excusa para una cocina sucia. (Vael)",
-   "la_tienen": [],
+   "la_tienen": [
+    "derek",
+    "irina",
+    "robert",
+    "emma",
+    "logan",
+    "jennifer",
+    "miguel",
+    "nick",
+    "mark"
+   ],
    "img": "ventanilla-impecable.png"
   },
   {
@@ -416,7 +475,10 @@
    "ronda": "Ronda 2",
    "como": "Ganar el festival de invierno con tu pareja.",
    "cita": "Dos cocineros, una ventanilla y ni un solo plato tirado.",
-   "la_tienen": [],
+   "la_tienen": [
+    "logan",
+    "woojin"
+   ],
    "img": "pareja-de-oro.png"
   },
   {
