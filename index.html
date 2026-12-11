@@ -1908,6 +1908,7 @@ function t2Effect(id){ const c=t2Calc(id), r=(S.t2||{})[id]||{}; const out=[];
   if(c.res==='af1') out.push({fase:'base',v:-1,rondas:['R1'],txt:'Le dio vueltas a lo de Rupert'});
   if(c.res==='af2') out.push({fase:'base',v:-2,rondas:['R1'],txt:'No pegó ojo por lo de Rupert'});
   if(r.conf) out.push({fase:'rescate',v:1,rondas:['R1'],txt:'Confesionario'});
+  Object.entries(S.conf||{}).forEach(([rd,L])=>{ if(Array.isArray(L)&&L.includes(id)) out.push({fase:'rescate',v:1,rondas:[rd],txt:'Confesionario'}); }); // confesionario de otras rondas: +1 al Rescate con Estilo, una vez por ronda (S.conf = {R3:[ids]})
   return out; }
 function t2CalcPasa(id){ const c=t2Calc(id); return c.res==='lee'; }
 function allEffect(id){ return t1Effect(id).concat(t2Effect(id)); }
