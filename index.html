@@ -2235,7 +2235,8 @@ const IDX_TURNOS=[
  {g:'r2',n:9,t:'Dos grados bajo cero y la caja llena',d:'La cola rodea la fuente: toca cobrar, despachar y sonreír.',u:'t37947p300-magic-chef-acontecimiento#742625'},
  {g:'r2',n:10,t:'Persianas abajo y a fregar',d:'Se acabó la cola y llegan los cacharros. La profesora Vael huele la grasa vieja.',u:'t37947p330-magic-chef-acontecimiento#743116'},
  {g:'r3',n:11,t:'Una cuchara, doce estrellas y veinte ratas',d:'La Freidora gana por cinco clientes, y bajo cada gorro se esconde un excompetidor con bigotes.',u:'t37947p360-magic-chef-acontecimiento#743492'},
- {g:'r3',n:12,t:'Veinte recetas debajo del gorro',d:'Cada rata deja un sobre lacrado con su plato de toda la vida, y cada concursante tira su propia Base.',u:'t37947p405-magic-chef-acontecimiento#743709'}];
+ {g:'r3',n:12,t:'Veinte recetas debajo del gorro · Primera parte',d:'Cada rata deja un sobre lacrado con su plato de toda la vida. La introducción, el carrito y los puestos del 1 al 11.',u:'t37947p405-magic-chef-acontecimiento#743709'},
+ {g:'r3',n:12,sub:1,t:'Veinte recetas debajo del gorro · Segunda parte',d:'Los puestos del 12 al 20, el confesionario, las indicaciones y la fecha límite.',u:'t37947p405-magic-chef-acontecimiento#743710'}];
 const IX_SVG={
  gorro:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-3.5-.6-5-3.3-4.2-6 .9-2.8 3.9-3.8 6.2-2.7C11.8 7.4 13.7 6 16 6s4.2 1.4 5 4.3c2.3-1.1 5.3-.1 6.2 2.7.8 2.7-.7 5.4-4.2 6"/><path d="M9 18v7h14v-7"/><path d="M9 22h14"/></svg>',
  olla:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h20v7a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z"/><path d="M3 15h3M26 15h3M10 14v-1.5a6 6 0 0 1 12 0V14"/><path d="M13 3c-1 1.3 1 2.2 0 3.5M17 3c-1 1.3 1 2.2 0 3.5"/></svg>',
@@ -2260,7 +2261,7 @@ function ckLimpia(src){ return new Promise(res=>{ const im=new Image(); im.cross
   im.onerror=()=>res(null); im.src=src; }); }
 function ckRun(){ document.querySelectorAll('img[data-ck]:not([data-ckp])').forEach(img=>{ const src=img.getAttribute('src'); if(!src||src.startsWith('data:')) return; img.dataset.ckp=1; if(CK[src]){ img.src=CK[src]; return; } ckLimpia(src).then(u=>{ if(u){ CK[src]=u; img.src=u; } }); }); }
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-goto]'); if(!a) return; e.preventDefault(); S.tabJ=a.dataset.goto; render(); window.scrollTo({top:0}); });
-function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=>typeof t.n==='number'&&t.n<=now).pop()||IDX_TURNOS[IDX_TURNOS.length-1];
+function vIndice(){ const now=Number(S.turno)||0; const ult=IDX_TURNOS.filter(t=>typeof t.n==='number'&&t.n<=now&&!t.sub).pop()||IDX_TURNOS[IDX_TURNOS.length-1];
   const ic=(k,img,px)=>`<div class="ix-ic">${img?`<img alt="" class="${px?'px':''}" src="${img}">`:IX_IMG[k]?`<img alt="" class="px" data-ck="1" src="${CK[IX_IMG[k]]||IX_IMG[k]}">`:IX_SVG[k]}</div>`; setTimeout(ckRun,0);
   const card=(href,icono,t,d,cta,ext)=>`<a class="ix-card" href="${href}" ${ext?'target="_blank" rel="noopener"':''}>${icono}<b>${t}</b><span>${d}</span><em>${cta} &rsaquo;</em></a>`;
   const B='https://jesleytherabbit-prog.github.io/magic-chef/';
