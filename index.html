@@ -1295,6 +1295,14 @@ function parseFicha(txt){
     if(v==null){ const fin=[...resto.matchAll(/(desentrenad|novat|entrenad|competent|expert|maestr|legendari)[oae]?\s*\(?\s*\+?\s*\d?\s*\)?[.\s]*$/g)].pop(); if(fin) v=fichaNivel(fin[0]); } // nivel al final de una descripción
     if(!v) continue; const cap=nom.charAt(0).toUpperCase()+nom.slice(1);
     if(!out.arts.some(z=>fichaNz(z[0])===fichaNz(cap))) out.arts.push([cap,v]); }
+  // artes en lista: «Arte / Artesanía:» y debajo una línea por cada una, «Pintura - Competente (+2)»
+  const hl=/\bart(?:e|esania)\b\s*(?:\/\s*artesania)?\s*:[ \t]*\n/g; let hm;
+  while((hm=hl.exec(sk))){ const ini=hm.index+hm[0].length; const lines=sk.slice(ini,ini+700).split('\n');
+    let pos=ini; for(const ln of lines){ const raw=o.slice(s0+pos,s0+pos+ln.length); pos+=ln.length+1;
+      if(/^\s*[→❆•⤀❀]/.test(ln)||/^\s*[a-z ]{3,20}:\s*$/.test(ln)) break;
+      const x=raw.match(/^\s*[-–•]?\s*([^:\n(]{2,40}?)\s*[-–:]\s*([^\n]*)$/); if(!x) continue;
+      const v=fichaNivel(fichaNz(x[2])); if(!v) continue; const nom=x[1].replace(/\[\/?\w+[^\]]*\]/g,'').trim(); if(!nom) continue; const cap=nom.charAt(0).toUpperCase()+nom.slice(1);
+      if(!out.arts.some(z=>fichaNz(z[0])===fichaNz(cap))) out.arts.push([cap,v]); } }
   return out; }
 
 // ---------------------------------------------------------------- fichas traídas del foro: comparar y aplicar
