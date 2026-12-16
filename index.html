@@ -1665,7 +1665,7 @@ function xChange(el){ const d=el.dataset; const val=el.type==='checkbox'?el.chec
     return true; }
   return false; }
 
-const TABS=[['pabellon','Pabellón'],['turnos','Turnos'],['despensa','Despensa'],['rondas','Rondas y Estrellas'],['mochila','Mochilas'],['fichas','Fichas'],['asistencia','Asistencia'],['recompensas','Recompensas'],['jurado','Fichas secretas'],['paginas','Páginas'],['platos','Platos'],['config','Configurar'],['extras','Eventos y extras'],['posts','Posts']];
+const TABS=[['pabellon','Pabellón'],['turnos','Turnos'],['historial','Historial'],['despensa','Despensa'],['rondas','Rondas y Estrellas'],['mochila','Mochilas'],['fichas','Fichas'],['asistencia','Asistencia'],['recompensas','Recompensas'],['jurado','Fichas secretas'],['paginas','Páginas'],['platos','Platos'],['config','Configurar'],['extras','Eventos y extras'],['posts','Posts']];
 function renderTabs(){ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${n}</button>`).join(''); }
 function render(){ if(UNLOCK) pgAuto();
   const tws=[...document.querySelectorAll('.tw')].map(e=>[e.scrollLeft,e.scrollTop]); const wy=window.scrollY;
@@ -1681,7 +1681,7 @@ function render0(){ aplicarPuestos(); $('#tNum').textContent=S.turno; $('#tTot')
   $('#tPrev').hidden=jug; $('#tNext').hidden=jug;
   if(GATE&&!UNLOCK){ $('#tabs').innerHTML=''; $('#view').innerHTML=`<section class="view"><div class="panel gate"><div class="eyebrow">Solo para el máster</div><h2>Contraseña</h2><p class="sub">La parte del máster tiene los secretos del jurado y las cuentas.</p><input type="password" inputmode="numeric" id="passIn" autocomplete="off" aria-label="Contraseña"><div><button class="btn primary" id="passGo">Entrar</button> <button class="btn" data-modo="jugador">Volver</button></div><p class="mini" id="passMsg"></p></div></section>`; setTimeout(()=>$('#passIn')?.focus(),0); return; }
   if(jug){ document.querySelector('.wrap').classList.remove('ancho'); const r2ok=!!(S.r2pub&&r2()); const dpok=!!(S.dpPub&&rondaVista()==='R1'); if(!dpok&&S.tabJ==='despensa') S.tabJ='mi'; if(!r2ok&&S.tabJ==='r2') S.tabJ='mi'; const plok=platosHay(); if(!plok&&S.tabJ==='platos') S.tabJ='mi'; $('#tabs').innerHTML=TABS_J.filter(([k])=>(k!=='despensa'||dpok)&&(k!=='platos'||plok)&&(k!=='r2'||r2ok)).map(([k,n])=>`<button role="tab" aria-selected="${S.tabJ===k}" data-tabj="${k}">${k==='r2'?esc(S.r2.tab||S.r2.titulo||n):n}</button>`).join(''); $('#view').innerHTML=({mi:vMi,indice:vIndice,mificha:vMiFicha,r2:vR2Pub,despensa:vDespensa,platos:vPlatosJ,pabpub:vPabPub,clas:vClas}[S.tabJ]||vMi)(); }
-  else { document.querySelector('.wrap').classList.toggle('ancho',['turnos','rondas','asistencia','config','extras'].includes(S.tab)); renderTabs(); $('#view').innerHTML=({turnos:vTurnos,despensa:vDespensa,pabellon:vPab,rondas:vRondas,mochila:vMochila,fichas:vFichas,asistencia:vAsis,recompensas:vRec,jurado:vJurado,paginas:vPaginas,platos:vPlatos,config:vConfig,extras:vExtras,posts:vPosts}[S.tab]||vPab)(); }
+  else { document.querySelector('.wrap').classList.toggle('ancho',['turnos','historial','rondas','asistencia','config','extras'].includes(S.tab)); renderTabs(); $('#view').innerHTML=({turnos:vTurnos,historial:vHistTurnos,despensa:vDespensa,pabellon:vPab,rondas:vRondas,mochila:vMochila,fichas:vFichas,asistencia:vAsis,recompensas:vRec,jurado:vJurado,paginas:vPaginas,platos:vPlatos,config:vConfig,extras:vExtras,posts:vPosts}[S.tab]||vPab)(); }
   save(); if(CLOUD.st) cloudMsg(CLOUD.st,CLOUD.bad); }
 
 function vPab(){
@@ -1713,12 +1713,23 @@ function vPab(){
 }
 
 let TOPEN=null; // qué desplegable de Turnos está abierto (no se guarda en la nube)
-function vTurnos(){
-  const abierto=TOPEN??(S.turno<=3?S.turno:'mas');
-  const nT1=PJS.filter(p=>S.t1[p.id]?.acc).length, nT2=PJS.filter(p=>{ const e=S.t2?.[p.id]?.ed; return e!==''&&e!=null; }).length, nT3=PJS.filter(p=>S.caja[p.id]?.d50).length;
-  const SEC=[[1,'Turno 1','La llegada',`${nT1}/${PJS.length} con acción`,vT1],[2,'Turno 2','La ronda de Rupert',`${nT2}/${PJS.length} con tirada`,vT2],[3,'Turno 3','La Caja Misteriosa',`${nT3}/${PJS.length} cajas abiertas`,vCaja],['mas','Turnos siguientes',S.turno>=4&&planDe(S.turno)?'Turno '+S.turno+' · cocina y tablas':'Crear la tabla de cada turno',Object.keys(S.tablas||{}).filter(t=>+t>=4).length+' tablas creadas',()=>(S.turno>=4?vCocinaTurnos():'')+vistaTabla()]];
-  return `<section class="view">${SEC.map(([k,t,n,c,fn])=>{ const on=String(abierto)===String(k); const act=k===S.turno||(k==='mas'&&S.turno>3);
-    return `<div class="acc ${on?'on':''}"><button class="acc-h" data-topen="${k}" aria-expanded="${on}"><span class="acc-c" aria-hidden="true"></span><b>${t}</b><span class="acc-n">${n}</span>${act?'<span class="acc-act">Turno actual</span>':''}<span class="acc-e">${c}</span></button>${on?`<div class="acc-b">${fn()}</div>`:''}</div>`; }).join('')}</section>`;
+function vTurnos(){ // solo el turno actual; los anteriores están en la pestaña «Historial»
+  const t=S.turno;
+  const T13={1:['La llegada',vT1],2:['La ronda de Rupert',vT2],3:['La Caja Misteriosa',vCaja]};
+  if(t<=3){ const [n,fn]=T13[t]; return `<section class="view"><div class="panel"><div class="eyebrow">Turno actual</div><h2>Turno ${t} · ${n}</h2></div>${fn()}</section>`; }
+  const tabla=vCocinaTurno();
+  return `<section class="view">${tabla||`<div class="panel"><div class="eyebrow">Turno actual</div><h2>Turno ${t}</h2><p class="sub">Este turno no tiene tabla de cocina en el plan.</p></div>`}${vistaTabla()}
+    <p class="mini" style="margin-top:12px">Los turnos anteriores están en la pestaña <b>Historial</b>.</p></section>`;
+}
+function vHistTurnos(){ // los turnos ya cerrados, del más reciente al más viejo; se pueden corregir, pero no son el turno actual
+  const it=[];
+  for(let t=S.turno-1;t>=4;t--){ const pl=planDe(t); if(!pl||!pl.ronda) continue;
+    const h=(pl.ronda==='R2'?vCocinaTurno(t):vCocinaTurno(t,true)).replace(/<button class="btn primary" id="foroImp2">Traer del foro<\/button>/g,''); if(!h) continue; // en el historial no se trae nada del foro: eso es del turno actual
+    it.push(`<details class="panel" style="margin-top:14px"><summary class="btn" style="display:inline-block">Turno ${t} · ${esc(pl.titulo||'')}${(pl.fases||[]).length?` (${pl.fases.map(f=>FASE_N[f]).join(' y ')})`:''}</summary>${h}</details>`); }
+  [[3,'La Caja Misteriosa',vCaja],[2,'La ronda de Rupert',vT2],[1,'La llegada',vT1]].forEach(([t,n,fn])=>{ if(t<S.turno) it.push(`<details class="panel" style="margin-top:14px"><summary class="btn" style="display:inline-block">Turno ${t} · ${n}</summary>${fn()}</details>`); });
+  return `<section class="view"><div class="panel"><div class="eyebrow">Historial</div><h2>Turnos anteriores</h2>
+    <p class="sub">Los turnos ya cerrados, del más reciente al más viejo. Sus datos siguen guardados y se pueden corregir aquí. El turno actual está en la pestaña <b>Turnos</b>.</p></div>
+    ${it.join('')||'<p class="mini">Todavía no hay turnos anteriores.</p>'}</section>`;
 }
 // ----- Turnos de cocina (4 en adelante): una tabla con las tiradas de fase, el imprevisto y las Estrellas del turno
 function vNocheTurno(t){ const n=r2NCfg()?vR2Noche():'';
