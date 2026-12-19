@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Magic Chef · del foro al tracker
 // @namespace    https://jesleytherabbit-prog.github.io/magic-chef/ 
-// @version      2.7
+// @version      2.8
 // @description  Lee los posts y los dados del tema de Magic Chef y los envía al tracker. En la ficha de un concursante, envía la ficha.
 // @match        https://hp-avada-kedavra.foroactivo.com/t*
 // @grant        none
@@ -301,6 +301,7 @@
     const vl = t.match(/Invernadero de Vael\s*·\s*(Amistad|Romance|Camino sin elegir)\s*·\s*(Regalarle una poci[oó]n|Regalarle una planta|Hablarle de plantas|Halagarla o seducirla|Maltratar un ingrediente)([^\n]*)/i);
     if (vl) { const TP = { p: 'pocion', r: 'planta', h: 'hablar', a: 'halago', m: 'maltrato' }; const n = vl[2].toLowerCase(); const tipo = n.includes('poci') ? 'pocion' : n.includes('planta') && n.startsWith('regal') ? 'planta' : n.startsWith('habl') ? 'hablar' : n.startsWith('hala') ? 'halago' : 'maltrato';
       const v = { cam: /amistad/i.test(vl[1]) ? 'amistad' : /romance/i.test(vl[1]) ? 'romance' : '', tipo }; const pt = vl[3].match(/(\d)\s*puntos?\s*de\s*pociones/i); if (pt) v.pts = +pt[1]; if (/de hierbas/i.test(vl[3])) v.hierbas = true; const dd = vl[3].match(/dado\s*(\d+)/i); if (dd) v.dado = +dd[1]; o.vael = v; } // El Invernadero de Vael
+    const pl = t.match(/Presentaci[oó]n\s*\([^)]*\)\s*:\s*(Vigor|Destreza|Carisma|Voluntad|Percepci[oó]n|Inteligencia|Poder)\s*\+\s*([^=\n]+?)\s*=/i); if (pl) { o.presAt = pl[1].replace(/Percepcion/i, 'Percepción'); o.presHab = pl[2].trim(); } // la tirada que eligió para la Presentación libre (R3)
     const rs = t.match(/Rescate con Estilo\s*\([^)]*\)\s*:[^\n]*?dado\s*(\d+)/i); if (rs) o.resc = +rs[1];
     // estrellas que dice ganar en su post: «Estrellas del turno: 6» o, si hay una sola fase, su «N estrella(s)»
     const et = t.match(/Estrellas del turno:?\s*(?:\[?[^\d\n]{0,80}?)?(\d+)\b/i); if (et) o.est = +et[1];

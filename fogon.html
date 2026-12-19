@@ -197,7 +197,9 @@ function cap(t){ return t?t[0].toUpperCase()+t.slice(1):''; }
 function fasesTodas(p){ return p.fases||DATA.fases; }
 function r2Uno(p){ return DATA.tipo==='r2'?fasesTodas(p).filter(f=>f.uno):[]; } // tiradas que hace uno solo de la pareja
 function r2SelK(p){ const U=r2Uno(p); if(U.length<2) return null; const s=st(YO,'r2sel'); return (s.k&&U.some(f=>f.k===s.k))?s.k:((U.find(f=>f.mia)||{}).k||''); } // '' = todavía no eligió: no se le arma ninguna
-function fasesDe(p){ const F=fasesTodas(p); const k=r2SelK(p); return k===null?F:F.filter(f=>!f.uno||f.k===k); }
+function libreFz(p,f){ const x=p.f&&p.f[f.k]; if(!x||!x.libre) return f; const s=st(YO,f.k); const key=s.lib!==undefined?s.lib:(x.sel||''); const o=x.libre.find(z=>z.at+'|'+z.hab===key);
+  if(!o) return Object.assign({},f,{at:'',hab:'',sinElegir:1}); x.mod=o.v; x.auto=o.v; x.txt=o.at+' + '+o.hab+' = '+o.v; return Object.assign({},f,{at:o.at,hab:o.hab,dif:o.dif}); } // Presentación libre: la tirada que elige cada uno
+function fasesDe(p){ const F=fasesTodas(p).map(f=>libreFz(p,f)); const k=r2SelK(p); return k===null?F:F.filter(f=>!f.uno||f.k===k); }
 function r2SelHTML(p){ const U=r2Uno(p); const k=r2SelK(p); if(k===null) return '';
   return `<div class="panel"><h2>¿Qué tirada haces tú?</h2><p class="sub">En esta parte hay una tirada para cada uno. Pónganse de acuerdo en pareja: tú haces una y tu compañero, la otra.</p>${k?'':'<p class="aviso" style="margin-top:8px">Elige primero cuál haces tú: después te aparece la tirada para cargar el dado.</p>'}
     <div style="display:grid;gap:8px;margin-top:10px">${U.map(f=>`<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:${k===f.k?'var(--card2)':'transparent'}"><input type="radio" name="r2sel" data-r2sel="${esc(f.k)}" ${k===f.k?'checked':''} style="margin-top:4px"><span><b>${esc(f.nombre)}</b><br><span class="mini">${esc(f.at)} + ${esc(f.hab)} contra ${f.dif} · juzga ${esc(f.juez)}</span></span></label>`).join('')}</div></div>`; }
@@ -257,7 +259,7 @@ function calc(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k); const ar=arteDe(
   const nl=nLocal(p,id,fz.k); const rm=cmpMods(p,id,fz.k).concat(nl.m.filter(m=>m.v>0)); rm.forEach(m=>{ suma+=m.v; }); const ef=evEf(p,id,fz.k); suma+=ef.m;
   const nNeg=nl.m.filter(m=>m.v<0); nNeg.forEach(m=>rm.push(m)); const neg=nNeg.reduce((a,m)=>a+m.v,0); const dif=Math.max(fz.dif,nl.dif);
   const otros=Number(s.otros)||0; const arcs=arcList(s), arcN=Math.min(3,arcs.length); const raw=suma+x.extra+otros+arcN; const ext=Math.min(7,raw)+neg;
-  const dado=(s.dado===undefined||s.dado==='')?null:Number(s.dado);
+  const dado=(fz.sinElegir||s.dado===undefined||s.dado==='')?null:Number(s.dado);
   const o={mod,suma,otros,arcs,arcN,raw,ext,tope:raw>7,dado,rm,evM:ef.m,evG:ef.g,dif};
   if(dado==null) return o;
   o.total=mod+dado+ext; o.g=grados(o.total,dif); o.est=o.g.pasa?Math.min(3,1+o.g.ge):0; if(ef.g&&o.est>0) o.est=Math.max(0,o.est-ef.g);
@@ -295,7 +297,7 @@ function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[
   { const ij=infSel(p,id); if(ij.length) t+=`[b]Informantes[/b] · Anulo el penalizador de ${ij.map(j=>JNOM[j]||j).join(' y ')}\n`; }
   t+='\n'; const r2=DATA.tipo==='r2'; let sum=0, hay=0;
   fasesDe(p).forEach(fz=>{ const c=calc(p,fz,id); const x=p.f[fz.k];
-    if(c.dado==null){ t+=`[b]${fz.nombre}[/b] (${fz.juez}): falta el dado\n\n`; return; }
+    if(c.dado==null){ t+=`[b]${fz.nombre}[/b] (${fz.juez}): ${fz.sinElegir?'falta elegir la tirada':'falta el dado'}\n\n`; return; }
     const ms=x.mods.filter((m,i)=>{ if(infOff(p,id,m)) return false; const s=st(id,fz.k); return (s.off&&(i in s.off))?s.off[i]:m.on; }).map(m=>`${sg(m.v)} ${m.t}`);
     c.rm.forEach(m=>ms.push(`${sg(m.v)} ${m.t}`)); if(c.evM) ms.push(`${sg(c.evM)} imprevisto`);
     if(x.extra) ms.push(`${sg(x.extra)} extra del máster`); if(c.arcN) ms.push(`${sg(c.arcN)} ${fz.k==='med'?'arcanos de limpieza':'arcanos'} (${c.arcs.slice(0,3).join(', ')})`); if(c.otros) ms.push(`${sg(c.otros)} otros`);
@@ -319,7 +321,9 @@ function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
     const cls=`chip ${m.v>0?'pos':'neg'} ${on?'':'off'}`;
     return m.c?`<label class="${cls}" style="color:inherit"><input type="checkbox" data-mod="${fz.k}|${i}" ${on?'checked':''}> ${sg(m.v)} ${esc(m.t)} <span class="mini">(si respetas el gusto)</span></label>`:`<span class="${cls}">${sg(m.v)} ${esc(m.t)}</span>`; }).join('');
   return `<div class="fase" data-fase="${fz.k}"><h3>${esc(fz.nombre)} · ${esc(fz.juez)}</h3>
-    <div class="reto">${esc(fz.at)} + ${esc(fz.hab)} contra <b>${fz.dif}</b></div>
+    ${x.libre?`<div class="aviso" style="margin:6px 0 8px"><b>En esta Presentación eliges tu tirada.</b> Puede ser cualquier Atributo + Habilidad que te ayude a presentar el plato, pero tienes que rolearla en el post con una justificación: si eliges Vuelo, por ejemplo, cuenta cómo lo sirves volando en escoba. La dificultad depende de lo que elijas, para que todos puedan llegar a las 3 estrellas.</div>
+    <div class="campos"><label class="c3">Tu tirada<select data-in="${fz.k}|lib"><option value="">Elige tu tirada</option>${['Vigor','Destreza','Carisma','Voluntad','Percepción','Inteligencia','Poder'].map(a=>{ const L=x.libre.filter(o=>o.at===a); return L.length?`<optgroup label="${a}">${L.map(o=>`<option value="${esc(o.at+'|'+o.hab)}" ${(fz.at+'|'+fz.hab)===(o.at+'|'+o.hab)?'selected':''}>${esc(o.hab)} · ${o.v} · contra ${o.dif}</option>`).join('')}</optgroup>`:''; }).join('')}</select></label></div>`:''}
+    <div class="reto">${fz.sinElegir?'Elige tu tirada para ver la dificultad':`${esc(fz.at)} + ${esc(fz.hab)} contra <b>${fz.dif}</b>`}</div>
     <div class="campos">
       ${x.arts&&x.arts.length?`<label class="c3">Tu Arte/Artesanía (la que puedas justificar en el post)<select data-in="${fz.k}|arte">${x.arts.map(a=>`<option value="${esc(a[0])}" ${(s.arte||x.arts[0][0])===a[0]?'selected':''}>${esc(a[0])} · +${a[1]}</option>`).join('')}</select></label>`:''}
       <label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="${fz.k}|mod" value="${s.mod??''}" placeholder="${(()=>{ const a=arteDe(x,s); return a&&s.arte?(Number(x.at)||0)+(Number(a[1])||0):x.mod; })()}"></label>
@@ -397,6 +401,7 @@ function pintar(){ if(!DATA) return; const ids=Object.keys(DATA.pj).sort((a,b)=>
      <p class="mini">Esto es una cuenta orientativa: el veredicto lo da Hana cuando lee tu post.</p></div>`)+
    (rescDe(p)?`<div class="panel"><div class="eyebrow">Opcional · Una vez por ronda · Rupert Bramble</div><h2>Rescate con Estilo</h2>
      <p class="sub">Para salvar un plato que salió mal: solo puedes usarlo si alguna fase de esta ronda te dejó en 0 estrellas. Si superas el 9, ganas 1 estrella, y 2 si lo superas con un grado de éxito o más. Si lo fallas, no pierdes nada, pero ya gastaste el Rescate de la ronda. Es el último dado que tiras en tu post.</p>
+     ${Array.isArray(rescDe(p).cero)?`<p class="aviso" style="margin:6px 0 8px">${rescDe(p).cero.length?`<b>Puedes usarlo:</b> tu ${rescDe(p).cero.join(' y tu ')} de esta ronda ${rescDe(p).cero.length>1?'quedaron':'quedó'} en 0 estrellas.`:'<b>Por ahora no puedes usarlo:</b> tu Base y tu Toque de esta ronda te dieron estrellas. Solo se abre si tu Presentación sale en 0.'}</p>`:''}
      <div class="reto">Voluntad + Estilo contra <b>9</b>${rescDe(p).conf?` <span class="chip pos">+${rescDe(p).conf} Confesionario</span>`:''}</div>
      <div class="campos"><label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="resc|mod" value="${st(YO,'resc').mod??''}" placeholder="${rescDe(p).mod}"></label><label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="resc|dado" value="${st(YO,'resc').dado??''}" placeholder="vacío si no lo usas"></label><label class="c3">Otros<input type="number" inputmode="numeric" data-in="resc|otros" value="${st(YO,'resc').otros??''}" placeholder="0"></label></div>
      <div class="mini" style="margin-top:6px">En tu ficha: ${esc(rescDe(p).txt)}.</div><div class="res" id="res-resc" aria-live="polite"></div></div>`:'')+
@@ -408,6 +413,7 @@ function pintar(){ if(!DATA) return; const ids=Object.keys(DATA.pj).sort((a,b)=>
 
 document.addEventListener('change',e=>{ const el=e.target;
   if(el.id==='yoSel'){ YO=el.value||null; guardar(); pintar(); return; }
+  if(el.dataset.in&&el.dataset.in.endsWith('|lib')){ const k=el.dataset.in.split('|')[0]; const s=st(YO,k); s.lib=el.value; delete s.mod; guardar(); pintar(); return; }
   if(el.dataset.in&&el.dataset.in.endsWith('|arte')){ const k=el.dataset.in.split('|')[0]; st(YO,k).arte=el.value; guardar(); pintar(); return; }
   if(el.dataset.in==='vael|tipo'||el.dataset.in==='vael|cam'||el.dataset.in==='vael|pts'){ st(YO,'vael')[el.dataset.in.split('|')[1]]=el.value; guardar(); pintar(); return; }
   if(el.dataset.in==='vael|hierbas'){ st(YO,'vael').hierbas=el.checked; guardar(); pintar(); return; }
@@ -423,7 +429,7 @@ document.addEventListener('click',e=>{ if(e.target.id!=='cop') return; const t=$
 // ---- La campana: en la fase de Presentación el fogón se cambia por un cubreplatos que Tuck levanta al tirar
 function presModo(){ return !!(DATA&&DATA.tipo!=='r2'&&(DATA.fases||[]).some(f=>f.k==='pres')); }
 function pintarCampana(){ const on=presModo(); const es=document.querySelector('.estufa'); const cp=$('#campana'); if(es) es.hidden=on; cp.hidden=!on; if(!on) return;
-  const p=YO&&DATA.pj[YO]; const pl=(p&&p.plato)||{}; const fz=DATA.fases.find(f=>f.k==='pres'); const c=(p&&fz&&p.f&&p.f.pres)?calc(p,fz,YO):null; const abierta=!!(c&&c.dado!=null);
+  const p=YO&&DATA.pj[YO]; const pl=(p&&p.plato)||{}; const fz0=DATA.fases.find(f=>f.k==='pres'); const fz=(p&&fz0)?libreFz(p,fz0):fz0; const c=(p&&fz&&p.f&&p.f.pres)?calc(p,fz,YO):null; const abierta=!!(c&&c.dado!=null);
   const k=(YO||'')+'|'+(pl.img||''); if(cp.dataset.k!==k){ cp.dataset.k=k; cp.classList.remove('abierta'); const im=$('#campImg'); if(pl.img) im.src=pl.img; else im.removeAttribute('src');
     $('#campVacio').textContent=pl.img?'':'Tu plato todavía no tiene foto'; }
   if(abierta){ if(!cp.classList.contains('abierta')) setTimeout(()=>cp.classList.add('abierta'),80); } else cp.classList.remove('abierta');
