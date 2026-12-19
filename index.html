@@ -638,7 +638,7 @@ function congelarPJ(id,hastaT4){ let n=0; // hastaT4: solo lo tirado antes del T
   { const r=(S.t2||{})[id]; if(r){ const c=t2Calc(id); if(!VACIO(r.ed)&&VACIO(r.eMod)){ r.eMod=c.eAuto; n++; } if(!VACIO(r.fd)&&VACIO(r.fMod)){ r.fMod=c.fAuto; n++; } } }
   { const c=S.caja[id]; if(c&&c.d50&&!VACIO(c.dado)&&VACIO(c.mod)){ const ing=ING[cajaMapa().asig[id]||c.d50]; const u=ing?cajaAuto(id,ing):null; if(u){ c.mod=u.v; n++; } } }
   Object.keys(RONDAS).forEach(rd=>{ const R=S.rondas?.[rd]?.[id]; if(!R) return; const RL=rollsDe(rd);
-    ['base','toque','pres'].forEach(f=>{ if(hastaT4&&f==='pres') return; const x=R[f]; if(x&&!VACIO(x.dado)&&VACIO(x.mod)){ x.mod=r2Auto(id,RL[f]).v; n++; } });
+    ['base','toque','pres'].forEach(f=>{ if(hastaT4&&f==='pres') return; const x=R[f]; if(x&&!VACIO(x.dado)&&VACIO(x.mod)){ const rl=rollDe(id,rd,f); if(rl.sinElegir) return; x.mod=r2Auto(id,rl).v; n++; } }); // la tirada de cada uno (en la R3 la Base, el Toque y la Presentación son personales), no la general de la ronda
     const x=R.resc; if(!hastaT4&&x&&!VACIO(x.dado)&&VACIO(x.mod)){ x.mod=r2Auto(id,RESC_ROLL).v; n++; } });
   (S.ev?.list||[]).forEach(e=>{ if(hastaT4&&Number(e.turno)>=5) return; if(e.pj===id&&!VACIO(e.dado)&&VACIO(e.mod)){ e.mod=r2Auto(id,{at:e.at,hab:e.hab}).v; n++; } });
   if(r2()){ (S.r2.tiradas||[]).forEach(t=>{ const x=S.r2.tir?.[id]?.[t.k]; if(x&&!VACIO(x.dado)&&VACIO(x.mod)){ x.mod=r2Auto(id,t).v; n++; } });
