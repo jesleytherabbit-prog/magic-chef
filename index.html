@@ -40,6 +40,14 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;justify-
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
 nav.tabs button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:99px;cursor:pointer;font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 nav.tabs button[aria-selected="true"]{background:var(--terra);border-color:var(--terra);color:#FBF7EF}
+nav.tabs .tg{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;width:100%;box-sizing:border-box}
+nav.tabs .tg button{flex:1;border:0;background:transparent;padding:9px 6px;white-space:nowrap}
+nav.tabs .tg button[aria-selected="true"]{background:var(--terra);color:#FBF7EF}
+nav.tabs .ts{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;width:100%;padding:2px 6px 0;border-bottom:1px solid var(--line)}
+nav.tabs .ts::-webkit-scrollbar{display:none}
+nav.tabs .ts button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:8px 0 9px;white-space:nowrap;font-size:11px;margin-bottom:-1px}
+nav.tabs .ts button[aria-selected="true"]{background:transparent;color:var(--terra);border-bottom-color:var(--terra)}
+@media (max-width:520px){nav.tabs .tg button{font-size:10px;letter-spacing:.06em;padding:9px 2px}}
 nav.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:16px;border:1px dashed var(--gold);border-radius:8px;background:var(--card2);font-size:15px}
 .btn{border:1px solid var(--gold);background:var(--card);padding:6px 12px;border-radius:6px;cursor:pointer;font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
@@ -1674,7 +1682,10 @@ function xChange(el){ const d=el.dataset; const val=el.type==='checkbox'?el.chec
   return false; }
 
 const TABS=[['pabellon','Pabellón'],['turnos','Turnos'],['historial','Historial'],['despensa','Despensa'],['rondas','Rondas y Estrellas'],['mochila','Mochilas'],['fichas','Fichas'],['asistencia','Asistencia'],['recompensas','Recompensas'],['jurado','Fichas secretas'],['paginas','Páginas'],['platos','Platos'],['config','Configurar'],['extras','Eventos y extras'],['posts','Posts']];
-function renderTabs(){ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${n}</button>`).join(''); }
+let TAB_ULT={};
+const TAB_GR=[['El turno',['pabellon','turnos','posts','asistencia','historial']],['Puntuación',['rondas','platos','recompensas']],['Concursantes',['fichas','mochila','despensa','jurado']],['Ajustes',['paginas','extras','config']]];
+function renderTabs(){ const N=Object.fromEntries(TABS); const g=TAB_GR.find(([,l])=>l.includes(S.tab))||TAB_GR[0]; TAB_ULT[g[0]]=S.tab;
+  $('#tabs').innerHTML=`<div class="tg" role="tablist" aria-label="Secciones">${TAB_GR.map(([n,l])=>`<button role="tab" aria-selected="${g[0]===n}" data-tab="${(TAB_ULT[n]&&l.includes(TAB_ULT[n]))?TAB_ULT[n]:l[0]}">${n}</button>`).join('')}</div><div class="ts" role="tablist" aria-label="${g[0]}">${g[1].map(k=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${N[k]}</button>`).join('')}</div>`; }
 function render(){ if(UNLOCK) pgAuto();
   const tws=[...document.querySelectorAll('.tw')].map(e=>[e.scrollLeft,e.scrollTop]); const wy=window.scrollY;
   const ae=document.activeElement; const fk=ae&&ae!==document.body?Object.entries(ae.dataset||{}).map(([k,v])=>`[data-${k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${CSS.escape(v)}"]`).join('')+(ae.id?'#'+ae.id:''):'';
