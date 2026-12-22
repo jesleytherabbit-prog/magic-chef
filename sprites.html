@@ -67,6 +67,12 @@ header.top a{color:#E3C98E;font-family:var(--display);font-size:11px;letter-spac
 .nota{font-size:15px;color:var(--soft);font-style:italic;text-align:center;margin:10px 0 0}
 textarea{width:100%;min-height:96px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical;margin-top:10px}
 .estado{font-size:15px;color:var(--soft);margin-top:6px}
+.ins-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ins-g button{border:2px solid transparent;background:var(--card2);border-radius:10px;padding:3px;cursor:pointer;opacity:.55;line-height:0}
+.ins-g button[aria-pressed="true"]{border-color:var(--gold);opacity:1}
+.ins-g button:disabled{cursor:not-allowed;opacity:.4}
+.ins-g img{width:54px;height:54px}
+#elige-ins{margin-top:12px}
 [hidden]{display:none!important}
 @media (max-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick img{width:54px;height:68px}.pick b{font-size:14px}.seg button{padding:8px 9px}}
 
@@ -85,7 +91,7 @@ body.render #lienzo-render{display:block}
   <section class="panel">
     <div class="eyebrow">Para el foro</div>
     <h2>Tu firma de concursante</h2>
-    <p>Elige a tu personaje y el diseño que más te guste. La firma lleva tu sprite, tu nombre con el color de tu grupo y las Estrellas que llevas en la pizarra.</p>
+    <p>Elige a tu personaje y el diseño que más te guste. La firma lleva tu sprite, tu nombre con el color de tu grupo, las Estrellas que llevas en la pizarra y las insignias que elijas.</p>
   </section>
 
   <section class="panel" id="quien">
@@ -107,8 +113,9 @@ body.render #lienzo-render{display:block}
       <label class="tg"><input type="checkbox" id="o-ins" checked> Insignias</label>
       <label class="tg"><input type="checkbox" id="o-fra" checked> Frase «Magic Chef · 2034»</label>
     </div>
+    <div id="elige-ins" hidden></div>
     <div class="prev"><canvas id="lienzo" width="500" height="200" aria-label="Vista previa de la firma" role="img"></canvas></div>
-    <p class="nota" id="nota">La firma mide 500×200, el máximo que admite el foro. Las estrellas se actualizan al volver a copiar el código.</p>
+    <p class="nota" id="nota">La firma mide 500×200, el máximo que admite el foro. Las estrellas y las insignias se actualizan al volver a copiar el código.</p>
     <p class="estado" id="estado"></p>
 
     <div class="fila">
@@ -140,10 +147,11 @@ const BUSTO=0.32;                // ventana del busto: 32 % del alto de un adult
 const AIRE=0.035;
 const ORO='#B8924A', ORO_TXT='#94702F', NOGAL='#2A1D14';
 
-let D=null, EST=null, YO=null, DIS='a', OPC={est:true,ins:true,fra:true};
+let D=null, EST=null, YO=null, DIS='a', OPC={est:true,ins:true,fra:true}, SEL={}; // SEL: las insignias que eligió cada concursante
+const MAX_INS=6;
 const IMGS={};
-try{ const g=JSON.parse(localStorage.getItem(LS)||'{}'); YO=g.yo||null; if(TAM[g.d]) DIS=g.d; if(g.o) Object.assign(OPC,g.o); }catch(e){}
-function guardar(){ try{ localStorage.setItem(LS,JSON.stringify({yo:YO,d:DIS,o:OPC})); }catch(e){} }
+try{ const g=JSON.parse(localStorage.getItem(LS)||'{}'); YO=g.yo||null; if(TAM[g.d]) DIS=g.d; if(g.o) Object.assign(OPC,g.o); if(g.s&&typeof g.s==='object') SEL=g.s; }catch(e){}
+function guardar(){ try{ localStorage.setItem(LS,JSON.stringify({yo:YO,d:DIS,o:OPC,s:SEL})); }catch(e){} }
 
 function cargarImg(src){ if(IMGS[src]) return IMGS[src];
   return IMGS[src]=new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('No se pudo cargar '+src)); im.src=src; }); }
@@ -234,13 +242,17 @@ async function dibujar(cv,id,dis,o,n,escala){
   const bloques=[{h:chico?32:48,f:y=>placa(x,p.n,p.c,cx,y,colW,chico?17:25,chico?32:48)}];
   if(o.fra) bloques.push({h:chico?22:34,f:y=>{ x.font=`${chico?21:31}px "Pinyon Script"`; x.fillStyle=ORO_TXT; x.textAlign='center'; x.textBaseline='middle'; x.fillText('Magic Chef · 2034',cx,y+(chico?11:17)); }});
   if(o.est&&n>0&&est) bloques.push({h:chico?13:21,f:y=>estrellas(x,est,n,cx,y,chico?13:21,chico?2:3,colW-8)});
-  if(insOk.length) bloques.push({h:chico?16:26,f:y=>insignias(x,insOk,cx,y,chico?16:26,4)});
+  if(insOk.length) bloques.push({h:chico?22:40,f:y=>insignias(x,insOk,cx,y,chico?22:40,4)});
   const sep=chico?4:9; const alto=bloques.reduce((s,b)=>s+b.h,0)+sep*(bloques.length-1);
   let y=Math.round((H-alto)/2); bloques.forEach(b=>{ b.f(y); y+=b.h+sep; });
   return cv;
 }
 
-function misInsignias(id){ return (D.insignias||[]).filter(b=>b.la_tienen.includes(id)).slice(0,3); }
+// todas las suyas, primero las de la última ronda y, dentro de cada ronda, las que tiene menos gente
+function todasInsignias(id){ const r=b=>Number((String(b.ronda).match(/\d+/)||[0])[0]); return (D.insignias||[]).filter(b=>b.la_tienen.includes(id)).sort((a,b)=>r(b)-r(a)||a.la_tienen.length-b.la_tienen.length); }
+function misInsignias(id){ const T=todasInsignias(id), s=SEL[id]; return (Array.isArray(s)?T.filter(b=>s.includes(b.id)):T).slice(0,MAX_INS); } // sin elegir: las más nuevas
+function pintarIns(){ const el=$('#elige-ins'); if(!YO||!OPC.ins){ el.hidden=true; return; } const T=todasInsignias(YO), on=misInsignias(YO).map(b=>b.id); el.hidden=!T.length;
+  el.innerHTML=`<p class="mini">Elige hasta ${MAX_INS} insignias para tu firma. Llevas <b>${on.length}</b> de ${Math.min(MAX_INS,T.length)}.</p><div class="ins-g">${T.map(b=>{ const x=on.includes(b.id); return `<button data-ins="${esc(b.id)}" aria-pressed="${x}" ${!x&&on.length>=MAX_INS?'disabled':''} title="${esc(b.nombre)} · ${esc(b.ronda)}"><img src="insignias/${esc(b.img)}" alt="${esc(b.nombre)}"></button>`; }).join('')}</div>`; }
 function nEst(id){ return EST&&EST[id]!=null?EST[id]:0; }
 
 // ---------------------------------------------------------------- interfaz
@@ -258,16 +270,16 @@ function bbcode(){ const id=YO, n=nEst(id); const [W,H]=TAM[DIS];
   let s=`[url=${PAG}][img]${BASE}firmas/${id}-${DIS}.png[/img][/url]`;
   const extra=[];
   if(OPC.est&&n>0) extra.push(ESTR_BB.repeat(Math.min(12,n))+(n>12?`[color=#B8924A][b]+${n-12}[/b][/color]`:'')+` [color=#B8924A][b]${n} ${n===1?'estrella':'estrellas'}[/b][/color]`);
-  if(OPC.ins){ const l=misInsignias(id); if(l.length) extra.push(l.map(b=>`[url=${BASE}insignias.html][img(18px,18px)]${D.base}${b.img}[/img][/url]`).join(' ')); }
+  if(OPC.ins){ const l=misInsignias(id); if(l.length) extra.push(l.map(b=>`[url=${BASE}insignias.html][img(26px,26px)]${D.base}${b.img}[/img][/url]`).join(' ')); }
   if(extra.length) s+=`\n[size=10]${extra.join('  ')}[/size]`;
   return s; }
 
 let turno=0;
 async function actualizar(){ if(!YO||!D) return; const t=++turno;
   document.querySelectorAll('#disenos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===DIS));
-  $('#o-est').checked=OPC.est; $('#o-ins').checked=OPC.ins; $('#o-fra').checked=OPC.fra;
+  $('#o-est').checked=OPC.est; $('#o-ins').checked=OPC.ins; $('#o-fra').checked=OPC.fra; pintarIns();
   const [W,H]=TAM[DIS];
-  $('#nota').textContent=DIS==='c'?'La firma compacta mide 300×120, dentro del máximo de 500×200 que admite el foro. Las estrellas se actualizan al volver a copiar el código.':'La firma mide 500×200, el máximo que admite el foro. Las estrellas se actualizan al volver a copiar el código.';
+  $('#nota').textContent=DIS==='c'?'La firma compacta mide 300×120, dentro del máximo de 500×200 que admite el foro. Las estrellas y las insignias se actualizan al volver a copiar el código.':'La firma mide 500×200, el máximo que admite el foro. Las estrellas y las insignias se actualizan al volver a copiar el código.';
   $('#png1').textContent=`Descargar PNG ${W}×${H}`; $('#png2').textContent=`Descargar PNG ${W*2}×${H*2}`;
   $('#bb').value=bbcode();
   $('#bb-nota').textContent=`En el código, la imagen lleva tu sprite, tu nombre y la frase; las estrellas${OPC.ins?' y las insignias':''} van en una línea de texto debajo, así se actualizan solas cada vez que vuelves a copiarlo. Si prefieres que todo quede dentro de la imagen, descarga el PNG.`;
@@ -291,6 +303,7 @@ async function descargar(escala){ const cv=document.createElement('canvas'); awa
 
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]'); if(d){ DIS=d.dataset.d; guardar(); actualizar(); return; }
+  const ib=e.target.closest('[data-ins]'); if(ib&&YO){ const on=misInsignias(YO).map(b=>b.id), k=ib.dataset.ins; SEL[YO]=on.includes(k)?on.filter(x=>x!==k):on.concat(k).slice(0,MAX_INS); guardar(); actualizar(); return; }
   if(e.target.id==='copiar'){ $('#bb').value=bbcode(); copiar($('#bb').value,e.target); }
   if(e.target.id==='png1') descargar(1);
   if(e.target.id==='png2') descargar(2);
