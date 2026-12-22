@@ -64,6 +64,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--terra);outline-o
 /* ingrediente */
 .ing{display:flex;gap:14px;align-items:flex-start}
 .ing img{width:92px;height:92px;object-fit:contain;flex:none;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.ing.doma img{width:128px;height:128px}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:14px;border:1px solid var(--line);background:var(--card2);margin:3px 4px 0 0}
 .chip.pos{border-color:var(--ok);color:var(--ok)}
 .chip.neg{border-color:var(--bad);color:var(--bad)}
@@ -287,8 +288,24 @@ function vaelHTML(p,id){ if(!p.vael) return ''; const s=st(id,'vael'); const op=
     <div class="campos"><label>Tu camino<select data-in="vael|cam"><option value="">Elige</option><option value="amistad" ${s.cam==='amistad'?'selected':''}>Amistad</option><option value="romance" ${s.cam==='romance'?'selected':''}>Romance (solo mayores de edad)</option></select></label>
     <label class="c3">Tu jugada<select data-in="vael|tipo"><option value="">No juego este turno</option>${Object.entries(VAEL_OP).map(([k,o])=>`<option value="${k}" ${s.tipo===k?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></div>
     ${campos}<div class="res" id="res-vael" aria-live="polite"></div></div>`; }
+// ---- Ronda 4 · La doma del ingrediente: +2 si lo doma, +3 con dos grados de éxito o más, −2 si falla; se aplica en el Toque o en la Presentación
+function domaRes(p,id){ const d=p.doma; if(!d) return null; const s=st(id,'doma'); const fijo=d.dado!=null; const mod=(!fijo&&s.mod!==undefined&&s.mod!=='')?Number(s.mod):d.mod;
+  const otros=fijo?(Number(d.extra)||0):(Number(s.otros)||0); const ext=Math.min(7,otros); const dado=fijo?d.dado:((s.dado===undefined||s.dado==='')?null:Number(s.dado)); const o={d,mod,otros,ext,dado,fijo};
+  if(dado==null) return o; o.total=mod+dado+ext; o.g=grados(o.total,d.dif); o.m=!o.g.pasa?-2:(o.g.ge>=2?3:2); return o; }
+function domaEn(d){ return (d.fase==='pres'?'a la ':'al ')+d.faseN; }
+function domaTxt(q){ const g=q.g; return g.pasa?`¡Domado!${g.ge?` Con ${g.ge} ${g.ge>1?'grados':'grado'} de éxito.`:''}`:'Se rebeló.'; }
+function domaHTML(p,id){ const d=p.doma; if(!d) return ''; const s=st(id,'doma'), f=d.dado!=null, ro=f?'readonly':'';
+  return `<div class="panel"><div class="eyebrow">Tu ingrediente · Afecta ${esc(domaEn(d))}</div><div class="ing doma">${d.img?`<img alt="${esc(d.nombre)}" src="${esc(d.img)}" onerror="this.style.display='none'">`:''}<div><h2>${esc(d.nombre)}</h2><p class="sub" style="margin-top:4px">${esc(d.desc)}</p>
+    <p style="margin:8px 0 0">Para domarlo: <b>${esc(d.tirada)}</b> contra <b>${d.dif}</b>.</p></div></div>
+    <p style="margin:10px 0 0"><span class="chip pos">Lo domas: +2</span> <span class="chip pos">Con 2 grados de éxito o más: +3</span> <span class="chip neg">Fallas: −2</span></p>
+    <p class="mini" style="margin:4px 0 0">Lo que saques se suma o se resta más adelante, ${esc(domaEn(d))} del soufflé. Esta tirada no da estrellas.</p>
+    <div class="campos" style="margin-top:8px"><label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="doma|mod" value="${f?d.mod:(s.mod??'')}" ${ro} placeholder="${d.mod}"></label><label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="doma|dado" value="${f?d.dado:(s.dado??'')}" ${ro} placeholder="1 a 10"></label>
+      <label class="c3">Otros (Cuchara de Oro, PD, pociones…)<input type="number" inputmode="numeric" data-in="doma|otros" value="${f?(d.extra||''):(s.otros??'')}" ${ro} placeholder="0"></label></div>
+    <div class="mini" style="margin-top:6px">En tu ficha: ${esc(d.txt)}.${f?' Hana ya registró tu tirada.':''}</div><div class="res" id="res-doma" aria-live="polite"></div></div>`; }
 function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[/b]\n`;
   if(p.ing) t+=`Ingrediente: ${p.ing.nombre} (nº ${p.ing.n})\n`;
+  const dm=DATA.fases.length?null:domaRes(p,id); if(dm){ const d=dm.d; t+=`Ingrediente: [b]${d.nombre}[/b]\n`;
+    t+=dm.dado==null?`${d.tirada} contra ${d.dif}: falta el dado\n`:`${d.tirada} = ${dm.mod}, dado ${dm.dado}${dm.ext?`, modificadores ${sg(dm.ext)}${dm.otros>7?' (tope +7)':''}`:''} = [b]${dm.total}[/b] contra ${d.dif}\nResultado: ${domaTxt(dm)} [b]${sg(dm.m)} ${domaEn(d)}[/b]\n`; }
   const q=cmpRes(p,id); if(q&&q.dado!=null) t+=`${cap(q.r.lbl)}: ${q.r.nombre} (nº ${q.r.n}): Carisma + Coordinación = ${q.mod}, dado ${q.dado} = [b]${q.total}[/b] contra ${q.r.dif}: ${q.sync?'sincronizados':'desincronizados'}\n`;
   const v=evRes(p,id); if(v&&v.dado!=null) t+=`Imprevisto «${v.e.titulo}»: ${v.e.at} + ${v.e.hab} = ${v.mod}, dado ${v.dado} = [b]${v.total}[/b] contra ${v.e.dif}: ${v.pasa?'superado':'fallado'}\n`;
   const nq=(p.noche&&!p.noche.cerrada)?nRes(p,id):null; if(nq&&nq.auto&&nq.nivel) t+=`[b]${p.noche.titulo}[/b] · ${nq.op.n} ${nq.nivel} (sin tirada)\nVentaja: ${nq.op.vent}\nConsecuencia: ${nq.op.cons}\n`;
@@ -338,6 +355,8 @@ function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
 
 function pintarExtras(id){ const p=DATA.pj[id];
   { const ev=$('#res-vael'); if(ev){ const q=vaelRes(p,id); if(!q){ ev.className='res'; ev.innerHTML='<span class="mini">Elige tu jugada.</span>'; } else if(!q.op.auto&&q.dado==null){ ev.className='res'; ev.innerHTML='<span class="mini">Escribe el dado y te digo cuántos Brotes ganas.</span>'; } else { ev.className='res '+(q.d>0?'ok':q.d<0?'ko':''); ev.innerHTML=(q.total!=null?`<span class="tot num">${q.total}</span><span class="mini">contra ${q.op.dif}</span>`:'')+`<span class="ver">${q.d>0?'+':''}${q.d} Brotes</span>`; } } }
+  { const q=domaRes(p,id), el=$('#res-doma'); if(el&&q){ if(q.dado==null){ el.className='res'; el.innerHTML='<span class="mini">Escribe el dado que sacaste en el foro y te digo si lo domaste.</span>'; }
+    else { el.className='res '+(q.g.pasa?'ok':'ko'); el.innerHTML=`<span class="tot num">${q.total}</span><span class="mini">contra ${q.d.dif}</span><span class="ver">${domaTxt(q)}</span><span class="chip ${q.m>0?'pos':'neg'}">${sg(q.m)} ${esc(domaEn(q.d))}</span>${q.otros>7?'<span class="aviso" style="flex-basis:100%">Los modificadores externos llegan al tope de +7.</span>':''}`; } } }
   const ei=$('#inf-sel'); if(ei){ const h=infHTML(p,id); if(ei.dataset.h!==h){ ei.innerHTML=h; ei.dataset.h=h; } }
   const en=$('#res-noche'); if(en&&p.noche){ const q=nRes(p,id); if(!q||q.dado==null){ en.className='res'; en.innerHTML='<span class="mini">Escribe el dado de tu jugada y te digo cómo te fue.</span>'; }
     else if(q.auto){ en.className='res '+(q.vent?'ok':''); en.innerHTML=`<span class="ver">${esc(nTxt(q))}</span>`; }
@@ -395,7 +414,7 @@ function pintar(){ if(!DATA) return; const ids=Object.keys(DATA.pj).sort((a,b)=>
       <div class="campos" style="margin-top:8px"><label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="noche|mod" value="${nst.mod??''}" placeholder="${nop.mod}"></label><label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="noche|dado" value="${nst.dado??''}" placeholder="1 a 10"></label>
         <label>Otros (Específico, Orden de Merlín, Patrón)<input type="number" inputmode="numeric" data-in="noche|otros" value="${nst.otros??''}" placeholder="0"></label><label>Niveles de Recursos que usas<input type="number" inputmode="numeric" min="0" max="3" data-in="noche|rec" value="${nst.rec??''}" placeholder="0"></label></div>
       <div class="mini" style="margin-top:6px">En tu ficha: ${esc(nop.txt)}. Supera el ${N.dif}: ventaja y consecuencia. Falla sin grados de fracaso: no pasa nada. Falla con un grado de fracaso o más: solo la consecuencia.</div><div class="res" id="res-noche" aria-live="polite"></div>`}`:''}<div id="inf-sel"></div></div>`:'';
-  $('#app').innerHTML=sel+`<div class="panel"><div class="yo"><img alt="" src="${esc(foto(YO,p))}"><div><div class="tag">${esc(p.tag)}</div><h2>${esc(p.n)}</h2></div></div></div>`+ingP+pn+noche+rt+ev+
+  $('#app').innerHTML=sel+`<div class="panel"><div class="yo"><img alt="" src="${esc(foto(YO,p))}"><div><div class="tag">${esc(p.tag)}</div><h2>${esc(p.n)}</h2></div></div></div>`+ingP+domaHTML(p,YO)+pn+noche+rt+ev+
    (p.sinPar?'':r2SelHTML(p))+((p.sinPar||!fasesDe(p).length)?'':`<div class="panel"><h2>Tus tiradas</h2><p class="sub">Tira los dados en el foro y escribe aquí el resultado. Los modificadores ya están sumados.</p>${fasesDe(p).map(fz=>faseHTML(p,fz,YO)).join('')}
      <div class="panel total-est" style="margin-top:20px"><span>${R2?'Clientes que sumas (provisorio)':'Estrellas de este turno (provisorio)'}</span><span id="estTot"></span></div>
      <p class="mini">Esto es una cuenta orientativa: el veredicto lo da Hana cuando lee tu post.</p></div>`)+
@@ -446,7 +465,7 @@ async function ciclo(primera){
     else if((o.at!==AT||primera)&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.in&&!primera)){ AT=o.at; const nuevo=!DATA||DATA.turno!==o.fogon.turno||DATA.ronda!==o.fogon.ronda; DATA=o.fogon; evRespaldo();
       if(nuevo){ const g=leer(); const prev=(g.st||{})[DATA.ronda+'-'+DATA.turno]||{}; Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST,prev); if(primera&&g.yo) YO=g.yo; }
       pintar(); }
-    $('#pie').textContent='Versión 20/11 · Turno 6 · '+(o&&o.at?'Datos de '+new Date(o.at).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
+    $('#pie').textContent='Versión 22/12 · '+(o&&o.at?'Datos de '+new Date(o.at).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
   }catch(e){ if(!DATA) espera('No pude conectar con la cocina','Revisa tu conexión: lo intento de nuevo en unos segundos.'); }
 }
 ciclo(true); setInterval(()=>ciclo(false),45000);
