@@ -288,24 +288,16 @@ function vaelHTML(p,id){ if(!p.vael) return ''; const s=st(id,'vael'); const op=
     <div class="campos"><label>Tu camino<select data-in="vael|cam"><option value="">Elige</option><option value="amistad" ${s.cam==='amistad'?'selected':''}>Amistad</option><option value="romance" ${s.cam==='romance'?'selected':''}>Romance (solo mayores de edad)</option></select></label>
     <label class="c3">Tu jugada<select data-in="vael|tipo"><option value="">No juego este turno</option>${Object.entries(VAEL_OP).map(([k,o])=>`<option value="${k}" ${s.tipo===k?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></div>
     ${campos}<div class="res" id="res-vael" aria-live="polite"></div></div>`; }
-// ---- Ronda 4 · La doma del ingrediente: +2 si lo doma, +3 con dos grados de éxito o más, −2 si falla; se aplica en el Toque o en la Presentación
-function domaRes(p,id){ const d=p.doma; if(!d) return null; const s=st(id,'doma'); const fijo=d.dado!=null; const mod=(!fijo&&s.mod!==undefined&&s.mod!=='')?Number(s.mod):d.mod;
-  const otros=fijo?(Number(d.extra)||0):(Number(s.otros)||0); const ext=Math.min(7,otros); const dado=fijo?d.dado:((s.dado===undefined||s.dado==='')?null:Number(s.dado)); const o={d,mod,otros,ext,dado,fijo};
-  if(dado==null) return o; o.total=mod+dado+ext; o.g=grados(o.total,d.dif); o.m=!o.g.pasa?-2:(o.g.ge>=2?3:2); return o; }
+// ---- Ronda 4 · La Base es domar el ingrediente: da estrellas y además +2 / +3 (dos grados o más) / −2 en el Toque o la Presentación
+function domaRes(p,id){ const d=p.doma; if(!d) return null; if(d.total!=null&&!(DATA.fases||[]).some(f=>f.k==='base')) return {d,total:d.total,m:d.m,fijo:1}; const fz=fasesDe(p).find(f=>f.k==='base'); if(!fz) return {d}; const c=calc(p,fz,id); if(c.dado==null) return {d}; return {d,total:c.total,g:c.g,m:!c.g.pasa?-2:(c.g.ge>=2?3:2)}; }
 function domaEn(d){ return (d.fase==='pres'?'a la ':'al ')+d.faseN; }
-function domaTxt(q){ const g=q.g; return g.pasa?`¡Domado!${g.ge?` Con ${g.ge} ${g.ge>1?'grados':'grado'} de éxito.`:''}`:'Se rebeló.'; }
-function domaHTML(p,id){ const d=p.doma; if(!d) return ''; const s=st(id,'doma'), f=d.dado!=null, ro=f?'readonly':'';
-  return `<div class="panel"><div class="eyebrow">Tu ingrediente · Afecta ${esc(domaEn(d))}</div><div class="ing doma">${d.img?`<img alt="${esc(d.nombre)}" src="${esc(d.img)}" onerror="this.style.display='none'">`:''}<div><h2>${esc(d.nombre)}</h2><p class="sub" style="margin-top:4px">${esc(d.desc)}</p>
-    <p style="margin:8px 0 0">Para domarlo: <b>${esc(d.tirada)}</b> contra <b>${d.dif}</b>.</p></div></div>
-    <p style="margin:10px 0 0"><span class="chip pos">Lo domas: +2</span> <span class="chip pos">Con 2 grados de éxito o más: +3</span> <span class="chip neg">Fallas: −2</span></p>
-    <p class="mini" style="margin:4px 0 0">Lo que saques se suma o se resta más adelante, ${esc(domaEn(d))} del soufflé. Esta tirada no da estrellas.</p>
-    <div class="campos" style="margin-top:8px"><label>Atributo + Habilidad<input type="number" inputmode="numeric" data-in="doma|mod" value="${f?d.mod:(s.mod??'')}" ${ro} placeholder="${d.mod}"></label><label>Dado del foro<input type="number" inputmode="numeric" min="1" max="10" data-in="doma|dado" value="${f?d.dado:(s.dado??'')}" ${ro} placeholder="1 a 10"></label>
-      <label class="c3">Otros (Cuchara de Oro, PD, pociones…)<input type="number" inputmode="numeric" data-in="doma|otros" value="${f?(d.extra||''):(s.otros??'')}" ${ro} placeholder="0"></label></div>
-    <div class="mini" style="margin-top:6px">En tu ficha: ${esc(d.txt)}.${f?' Hana ya registró tu tirada.':''}</div><div class="res" id="res-doma" aria-live="polite"></div></div>`; }
+function domaHTML(p,id){ const d=p.doma; if(!d) return ''; return `<div class="panel"><div class="eyebrow">Tu ingrediente</div><div class="ing doma">${d.img?`<img alt="${esc(d.nombre)}" src="${esc(d.img)}" onerror="this.style.display='none'">`:''}<div><h2>${esc(d.nombre)}</h2><p class="sub" style="margin-top:4px">${esc(d.desc)}</p>
+    <p style="margin:8px 0 0">Para domarlo: <b>${esc(d.tirada)}</b> contra <b>${d.dif}</b>. Esa tirada es tu <b>Base</b>.</p></div></div>
+    <p style="margin:10px 0 0"><b>Además de tus estrellas, te llevas ${esc(domaEn(d))}:</b><br><span class="chip pos">Lo domas: +2</span> <span class="chip pos">Con 2 grados de éxito o más: +3</span> <span class="chip neg">Fallas: −2</span></p>
+    <div class="res" id="res-doma" aria-live="polite"></div></div>`; }
 function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[/b]\n`;
   if(p.ing) t+=`Ingrediente: ${p.ing.nombre} (nº ${p.ing.n})\n`;
-  const dm=DATA.fases.length?null:domaRes(p,id); if(dm){ const d=dm.d; t+=`Ingrediente: [b]${d.nombre}[/b]\n`;
-    t+=dm.dado==null?`${d.tirada} contra ${d.dif}: falta el dado\n`:`${d.tirada} = ${dm.mod}, dado ${dm.dado}${dm.ext?`, modificadores ${sg(dm.ext)}${dm.otros>7?' (tope +7)':''}`:''} = [b]${dm.total}[/b] contra ${d.dif}\nResultado: ${domaTxt(dm)} [b]${sg(dm.m)} ${domaEn(d)}[/b]\n`; }
+  const dm=domaRes(p,id); if(dm) t+=`Ingrediente: ${dm.d.nombre}${dm.m!=null?`: ${dm.m>0?'domado':'sin domar'}, [b]${sg(dm.m)} ${domaEn(dm.d)}[/b]`:''}\n`;
   const q=cmpRes(p,id); if(q&&q.dado!=null) t+=`${cap(q.r.lbl)}: ${q.r.nombre} (nº ${q.r.n}): Carisma + Coordinación = ${q.mod}, dado ${q.dado} = [b]${q.total}[/b] contra ${q.r.dif}: ${q.sync?'sincronizados':'desincronizados'}\n`;
   const v=evRes(p,id); if(v&&v.dado!=null) t+=`Imprevisto «${v.e.titulo}»: ${v.e.at} + ${v.e.hab} = ${v.mod}, dado ${v.dado} = [b]${v.total}[/b] contra ${v.e.dif}: ${v.pasa?'superado':'fallado'}\n`;
   const nq=(p.noche&&!p.noche.cerrada)?nRes(p,id):null; if(nq&&nq.auto&&nq.nivel) t+=`[b]${p.noche.titulo}[/b] · ${nq.op.n} ${nq.nivel} (sin tirada)\nVentaja: ${nq.op.vent}\nConsecuencia: ${nq.op.cons}\n`;
@@ -336,7 +328,7 @@ function dynChips(p,fz,id){ const x=p.f[fz.k]; const nl=nLocal(p,id,fz.k); const
 function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
   const chips=x.mods.map((m,i)=>{ if(infOff(p,id,m)) return `<span class="chip off">${sg(m.v)} ${esc(m.t)} <span class="mini">(anulado por Informantes)</span></span>`; const on=(s.off&&(i in s.off))?s.off[i]:m.on;
     const cls=`chip ${m.v>0?'pos':'neg'} ${on?'':'off'}`;
-    return m.c?`<label class="${cls}" style="color:inherit"><input type="checkbox" data-mod="${fz.k}|${i}" ${on?'checked':''}> ${sg(m.v)} ${esc(m.t)} <span class="mini">(si respetas el gusto)</span></label>`:`<span class="${cls}">${sg(m.v)} ${esc(m.t)}</span>`; }).join('');
+    return m.c?`<label class="${cls}" style="color:inherit"><input type="checkbox" data-mod="${fz.k}|${i}" ${on?'checked':''}> ${sg(m.v)} ${esc(m.t)} <span class="mini">${m.c===2?'(si lo roleas)':'(si respetas el gusto)'}</span></label>`:`<span class="${cls}">${sg(m.v)} ${esc(m.t)}</span>`; }).join('');
   return `<div class="fase" data-fase="${fz.k}"><h3>${esc(fz.nombre)} · ${esc(fz.juez)}</h3>
     ${x.libre?`<div class="aviso" style="margin:6px 0 8px"><b>En esta Presentación eliges tu tirada.</b> Puede ser cualquier Atributo + Habilidad que te ayude a presentar el plato, pero tienes que rolearla en el post con una justificación: si eliges Vuelo, por ejemplo, cuenta cómo lo sirves volando en escoba. La dificultad depende de lo que elijas, para que todos puedan llegar a las 3 estrellas.</div>
     <div class="campos"><label class="c3">Tu tirada<select data-in="${fz.k}|lib"><option value="">Elige tu tirada</option>${['Vigor','Destreza','Carisma','Voluntad','Percepción','Inteligencia','Poder'].map(a=>{ const L=x.libre.filter(o=>o.at===a); return L.length?`<optgroup label="${a}">${L.map(o=>`<option value="${esc(o.at+'|'+o.hab)}" ${(fz.at+'|'+fz.hab)===(o.at+'|'+o.hab)?'selected':''}>${esc(o.hab)} · ${o.v} · contra ${o.dif}</option>`).join('')}</optgroup>`:''; }).join('')}</select></label></div>`:''}
@@ -355,8 +347,8 @@ function faseHTML(p,fz,id){ const x=p.f[fz.k]; const s=st(id,fz.k);
 
 function pintarExtras(id){ const p=DATA.pj[id];
   { const ev=$('#res-vael'); if(ev){ const q=vaelRes(p,id); if(!q){ ev.className='res'; ev.innerHTML='<span class="mini">Elige tu jugada.</span>'; } else if(!q.op.auto&&q.dado==null){ ev.className='res'; ev.innerHTML='<span class="mini">Escribe el dado y te digo cuántos Brotes ganas.</span>'; } else { ev.className='res '+(q.d>0?'ok':q.d<0?'ko':''); ev.innerHTML=(q.total!=null?`<span class="tot num">${q.total}</span><span class="mini">contra ${q.op.dif}</span>`:'')+`<span class="ver">${q.d>0?'+':''}${q.d} Brotes</span>`; } } }
-  { const q=domaRes(p,id), el=$('#res-doma'); if(el&&q){ if(q.dado==null){ el.className='res'; el.innerHTML='<span class="mini">Escribe el dado que sacaste en el foro y te digo si lo domaste.</span>'; }
-    else { el.className='res '+(q.g.pasa?'ok':'ko'); el.innerHTML=`<span class="tot num">${q.total}</span><span class="mini">contra ${q.d.dif}</span><span class="ver">${domaTxt(q)}</span><span class="chip ${q.m>0?'pos':'neg'}">${sg(q.m)} ${esc(domaEn(q.d))}</span>${q.otros>7?'<span class="aviso" style="flex-basis:100%">Los modificadores externos llegan al tope de +7.</span>':''}`; } } }
+  { const q=domaRes(p,id), el=$('#res-doma'); if(el&&q){ if(q.m==null){ el.className='res'; el.innerHTML='<span class="mini">Escribe el dado en tu Base, aquí abajo, y te digo si lo domaste.</span>'; }
+    else { el.className='res '+(q.m>0?'ok':'ko'); el.innerHTML=`<span class="ver">${q.m>0?'¡Domado!':'Se rebeló.'}</span><span class="chip ${q.m>0?'pos':'neg'}">${sg(q.m)} ${esc(domaEn(q.d))}</span>`; } } }
   const ei=$('#inf-sel'); if(ei){ const h=infHTML(p,id); if(ei.dataset.h!==h){ ei.innerHTML=h; ei.dataset.h=h; } }
   const en=$('#res-noche'); if(en&&p.noche){ const q=nRes(p,id); if(!q||q.dado==null){ en.className='res'; en.innerHTML='<span class="mini">Escribe el dado de tu jugada y te digo cómo te fue.</span>'; }
     else if(q.auto){ en.className='res '+(q.vent?'ok':''); en.innerHTML=`<span class="ver">${esc(nTxt(q))}</span>`; }
