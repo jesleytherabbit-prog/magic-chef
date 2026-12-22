@@ -287,6 +287,9 @@ function vaelHTML(p,id){ if(!p.vael) return ''; const s=st(id,'vael'); const op=
     <div class="campos"><label>Tu camino<select data-in="vael|cam"><option value="">Elige</option><option value="amistad" ${s.cam==='amistad'?'selected':''}>Amistad</option><option value="romance" ${s.cam==='romance'?'selected':''}>Romance (solo mayores de edad)</option></select></label>
     <label class="c3">Tu jugada<select data-in="vael|tipo"><option value="">No juego este turno</option>${Object.entries(VAEL_OP).map(([k,o])=>`<option value="${k}" ${s.tipo===k?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></div>
     ${campos}<div class="res" id="res-vael" aria-live="polite"></div></div>`; }
+const NAV_U='https://jesleytherabbit-prog.github.io/magic-chef/navidad/';
+const NAVIDAD=(()=>{ const d=new Date(), m=d.getMonth()+1, dd=d.getDate(); return m===12||(m===1&&dd<=6); })(); // del 1/12 al 6/1 la tablilla se viste de Navidad
+const NAV_ARRIBA=`[center][img(360px,auto)]${NAV_U}lucecitas-tira.png[/img][/center]\n`, NAV_ABAJO=`\n[center][img(32px,auto)]${NAV_U}acebo.png[/img] [img(28px,auto)]${NAV_U}galleta-jengibre.png[/img] [img(32px,auto)]${NAV_U}baston-caramelo.png[/img] [img(28px,auto)]${NAV_U}regalo.png[/img] [img(32px,auto)]${NAV_U}acebo.png[/img][/center]`;
 function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[/b]\n`;
   if(p.ing) t+=`Ingrediente: ${p.ing.nombre} (nº ${p.ing.n})\n`;
   const q=cmpRes(p,id); if(q&&q.dado!=null) t+=`${cap(q.r.lbl)}: ${q.r.nombre} (nº ${q.r.n}): Carisma + Coordinación = ${q.mod}, dado ${q.dado} = [b]${q.total}[/b] contra ${q.r.dif}: ${q.sync?'sincronizados':'desincronizados'}\n`;
@@ -311,7 +314,7 @@ function plantilla(id){ const p=DATA.pj[id]; let t=`[b]${DATA.titulo} · ${p.n}[
   const rq=rescDe(p)?rescRes(p,id):null; if(rq&&rq.dado!=null){ const g=rq.g; t+=`[b]Rescate con Estilo[/b] (Rupert): Voluntad + Estilo = ${rq.mod}, dado ${rq.dado}${rq.ext?`, modificadores ${sg(rq.ext)}`:''} = [b]${rq.total}[/b] contra 9\n${rq.conf?'[i]+1 Confesionario[/i]\n':''}Resultado: ${g.pasa?(g.ge?`superada con ${g.ge} ${g.ge>1?'grados':'grado'} de éxito`:'superada')+' · plato salvado':'fallada'} · ${rq.est?ESTR_BB.repeat(rq.est)+' ':''}[b]${rq.est} ${rq.est===1?'estrella':'estrellas'}[/b]\n\n`; sum+=rq.est; hay++; }
   if(hay>1) t+=r2?`[b]Clientes del turno: ${sum>0?'+':''}${sum}[/b]`:`[b]Estrellas del turno:[/b] ${sum?ESTR_BB.repeat(sum)+' ':''}[b]${sum}[/b]`;
   { const vl=vaelLinea(DATA.pj[id],id); if(vl) t+='\n\n'+vl; }
-  return t.trim(); }
+  t=t.trim(); return NAVIDAD?NAV_ARRIBA+t.split(ESTR_BB).join(ESTR_NAV)+NAV_ABAJO:t; }
 
 function dynChips(p,fz,id){ const x=p.f[fz.k]; const nl=nLocal(p,id,fz.k); const rm=cmpMods(p,id,fz.k).concat(nl.m).map(m=>`<span class="chip ${m.v>0?'pos':'neg'}">${sg(m.v)} ${esc(m.t)}</span>`).join(''); const em=evEf(p,id,fz.k).m; const ev=em?`<span class="chip neg">${sg(em)} imprevisto</span>`:'';
   const nd=nl.dif>fz.dif?`<span class="chip neg">Dificultad ${nl.dif} por la noche</span>`:'';
@@ -347,6 +350,7 @@ function pintarExtras(id){ const p=DATA.pj[id];
   const v=evRes(p,id); const ee=$('#res-ev'); if(ee&&v){ if(v.dado==null){ ee.className='res'; ee.innerHTML='<span class="mini">Escribe el dado del imprevisto y te digo cómo te fue.</span>'; }
     else { ee.className='res '+(v.pasa?'ok':'ko'); ee.innerHTML=`<span class="tot num">${v.total}</span><span class="mini">contra ${v.e.dif}</span><span class="ver">${v.pasa?'Superado: no pierdes nada':'Fallado: '+(v.e.ef==='grado'?'pierdes un grado de éxito':'tienes '+sg(v.e.ef)+' al total')+' en '+(v.e.fase==='todas'?'todas las fases':'la fase '+v.e.faseN)}</span>`; } } }
 const ESTR_URL='https://i.imgur.com/xgYhAdJ.png', ESTR_BB='[img(30px,auto)]https://2img.net/i.imgur.com/xgYhAdJ.png[/img]';
+const ESTR_NAV='[img(30px,auto)]https://jesleytherabbit-prog.github.io/magic-chef/navidad/estrella.png[/img]';
 const ESTR_IMG=`<img class="estr-i" src="${ESTR_URL}" alt="★">`, ESTR_OFF=`<img class="estr-i off" src="${ESTR_URL}" alt="☆">`;
 function pintarRes(id){ const p=DATA.pj[id]; let suma=0, hay=false; const r2=DATA.tipo==='r2'; pintarExtras(id);
   fasesDe(p).forEach(fz=>{ const c=calc(p,fz,id); const dy=$('#dyn-'+fz.k); if(dy) dy.innerHTML=dynChips(p,fz,id); const ah=$('#arc-'+fz.k); if(ah) ah.innerHTML=c.arcs.length?`<b>+${c.arcN}</b> por ${c.arcN} ${c.arcN>1?'arcanos':'arcano'}: ${c.arcs.slice(0,3).map(esc).join(', ')}.${c.arcs.length>3?' <span class="aviso">Solo cuentan 3: '+c.arcs.slice(3).map(esc).join(', ')+' no suma.</span>':''}`:'Sin arcanos: +0.'; const el=$('#res-'+fz.k); if(!el) return;
