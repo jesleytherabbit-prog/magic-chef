@@ -93,7 +93,8 @@
   "pommeroy": "Céleste Pommeroy",
   "vael": "Ingrid Vael",
   "pipsy": "Pipsy",
-  "festival": "El festival"
+  "festival": "El festival",
+  "ratas": "Las ratas"
  },
  "insignias": [
   {
@@ -745,6 +746,338 @@
     "robert"
    ],
    "img": "para-siempre.png"
+  },
+  {
+   "id": "cuchara-de-oro-r3",
+   "nombre": "Cuchara de Oro",
+   "juez": "oro",
+   "ronda": "Ronda 3",
+   "como": "Sacar nueve estrellas de nueve en Los Chefcitos.",
+   "cita": "Es lo máximo que se puede sacar en una ronda. Y lo han hecho tres. (Tuck)",
+   "la_tienen": [
+    "robert",
+    "irina",
+    "mark"
+   ],
+   "img": "cuchara-de-oro-r3.png"
+  },
+  {
+   "id": "en-sintonia",
+   "nombre": "En sintonía",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Sincronizarse con la rata del gorro.",
+   "cita": "Esta gente cocinó con la cabeza de ustedes. Literalmente. (Tuck)",
+   "la_tienen": [
+    "ileen",
+    "irina",
+    "robert",
+    "logan",
+    "jennifer",
+    "emma",
+    "elizabeth",
+    "miguel",
+    "nick",
+    "robin",
+    "amanda",
+    "mark"
+   ],
+   "img": "en-sintonia.png"
+  },
+  {
+   "id": "servilleta-al-cuello",
+   "nombre": "La última servilleta",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Tres estrellas del señor Tuck en la Presentación.",
+   "cita": "Pedí platos que supieran por qué estaban ahí. (Tuck)",
+   "la_tienen": [
+    "ileen",
+    "irina",
+    "robert",
+    "logan",
+    "elizabeth",
+    "nick",
+    "woojin",
+    "mark"
+   ],
+   "img": "servilleta-al-cuello.png"
+  },
+  {
+   "id": "rata-de-laboratorio",
+   "nombre": "Rata de laboratorio",
+   "juez": "vael",
+   "ronda": "Ronda 3",
+   "como": "Probar una poción del carrito de Hana.",
+   "cita": "Han sido las mejores ratas de laboratorio que he tenido. (Hana)",
+   "la_tienen": [
+    "amanda",
+    "woojin",
+    "robin",
+    "elizabeth",
+    "hiraki",
+    "robert",
+    "mark",
+    "irina",
+    "derek",
+    "volker",
+    "logan"
+   ],
+   "img": "rata-de-laboratorio.png"
+  },
+  {
+   "id": "humo-por-las-orejas",
+   "nombre": "Humo por las orejas",
+   "juez": "rupert",
+   "ronda": "Ronda 3",
+   "como": "Sobrevivir al Fuego de Dragón Nº 13.",
+   "cita": "Funcionan. Casi todas. (Etiqueta del carrito)",
+   "la_tienen": [
+    "robert",
+    "irina",
+    "mark"
+   ],
+   "img": "humo-por-las-orejas.png"
+  },
+  {
+   "id": "con-glaseado",
+   "nombre": "Con su propio glaseado",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Taparle la boca a Agatha Thornbury.",
+   "cita": "En veinte años de taberna no se había atrevido nadie. (Agatha)",
+   "la_tienen": [
+    "emma"
+   ],
+   "img": "con-glaseado.png"
+  },
+  {
+   "id": "sin-incendios",
+   "nombre": "Sin incendiar nada",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Llegar con Percy al final de una ronda entera.",
+   "cita": "Con usted llegué al final de una ronda. (Percy)",
+   "la_tienen": [
+    "amanda"
+   ],
+   "img": "sin-incendios.png"
+  },
+  {
+   "id": "brilla-por-si-mismo",
+   "nombre": "Brilla por sí mismo",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Presentar un milhojas sin añadirle nada.",
+   "cita": "Usted sabía que el plato ya estaba terminado y se dedicó a no estropearlo. (Tuck)",
+   "la_tienen": [
+    "elizabeth"
+   ],
+   "img": "brilla-por-si-mismo.png"
+  },
+  {
+   "id": "un-sitio-en-un-plato",
+   "nombre": "Un sitio en un plato",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Cullen skink, con agua de mar al lado.",
+   "cita": "Hacía treinta años que no me acordaba de él. (Tuck)",
+   "la_tienen": [
+    "jennifer"
+   ],
+   "img": "un-sitio-en-un-plato.png"
+  },
+  {
+   "id": "la-reverencia",
+   "nombre": "La reverencia",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Presentar un plato como una coreografía.",
+   "cita": "Nadie me había servido nunca una coreografía. (Tuck)",
+   "la_tienen": [
+    "winter"
+   ],
+   "img": "la-reverencia.png"
+  },
+  {
+   "id": "maza-y-paciencia",
+   "nombre": "Maza y paciencia",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Abrir una lata de cuarenta años.",
+   "cita": "Cuando algo no le salga, espere. (Ignatius)",
+   "la_tienen": [
+    "hiraki"
+   ],
+   "img": "maza-y-paciencia.png"
+  },
+  {
+   "id": "para-todos",
+   "nombre": "Un plato para todos",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Jollof con discurso y una costra entera.",
+   "cita": "Dijo que era para compartir. Pues comparto. (Tuck)",
+   "la_tienen": [
+    "logan"
+   ],
+   "img": "para-todos.png"
+  },
+  {
+   "id": "cisne-44",
+   "nombre": "El cisne número 44",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Un plato que da las gracias.",
+   "cita": "Muchas gracias, Travis. Muchísimas gracias. (Cuthbert)",
+   "la_tienen": [
+    "travis"
+   ],
+   "img": "cisne-44.png"
+  },
+  {
+   "id": "tres-etiquetas",
+   "nombre": "Tres etiquetas",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Una porción distinta para cada juez.",
+   "cita": "Esto no es emplatar, señor Jordan. Esto es fijarse en la gente. (Tuck)",
+   "la_tienen": [
+    "mark"
+   ],
+   "img": "tres-etiquetas.png"
+  },
+  {
+   "id": "la-sexta-hebra",
+   "nombre": "La sexta hebra",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Una chałka de seis hebras que supo esperar.",
+   "cita": "El pan sube cuando puede, no cuando uno quiere. (Tomasz)",
+   "la_tienen": [
+    "owein"
+   ],
+   "img": "la-sexta-hebra.png"
+  },
+  {
+   "id": "hubo-luna",
+   "nombre": "Hubo luna",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Levantar la tapa en el segundo justo.",
+   "cita": "Lo difícil es levantar la tapa. (Wen)",
+   "la_tienen": [
+    "miguel"
+   ],
+   "img": "hubo-luna.png"
+  },
+  {
+   "id": "ni-un-dragon",
+   "nombre": "Ni un dragón",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Un lenguado que se parece a un lenguado.",
+   "cita": "Vayan. Coman. (Oscar)",
+   "la_tienen": [
+    "woojin"
+   ],
+   "img": "ni-un-dragon.png"
+  },
+  {
+   "id": "llego-entero",
+   "nombre": "Técnicamente, entero",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Un plato volador y un rescate de dos estrellas.",
+   "cita": "Me prometió un vuelo y me trajo un aterrizaje de emergencia. (Tuck)",
+   "la_tienen": [
+    "maximilian"
+   ],
+   "img": "llego-entero.png"
+  },
+  {
+   "id": "ultima-bludger",
+   "nombre": "Última bludger",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Batear albóndigas sin que caiga ni una.",
+   "cita": "Nueve temporadas de golpeador, y mi mejor pase ha sido una albóndiga. (Gideon)",
+   "la_tienen": [
+    "nick"
+   ],
+   "img": "ultima-bludger.png"
+  },
+  {
+   "id": "la-septima-mesa",
+   "nombre": "La séptima mesa",
+   "juez": "ratas",
+   "ronda": "Ronda 3",
+   "como": "Un servicio de té completo, al estilo Crumb.",
+   "cita": "Los jueves no hace falta llamar. (Mabel)",
+   "la_tienen": [
+    "robin"
+   ],
+   "img": "la-septima-mesa.png"
+  },
+  {
+   "id": "plato-o-secuestro",
+   "nombre": "¿Plato o secuestro?",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Amenazar una tarta para conseguir un abrazo.",
+   "cita": "No sé si es un plato o un secuestro, señor Krämer. (Tuck)",
+   "la_tienen": [
+    "volker"
+   ],
+   "img": "plato-o-secuestro.png"
+  },
+  {
+   "id": "una-tregua",
+   "nombre": "Una tregua",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Volver a juntar la tarta de los Pike.",
+   "cita": "Usted no presentó una tarta, señor Black. Presentó una tregua. (Tuck)",
+   "la_tienen": [
+    "derek"
+   ],
+   "img": "una-tregua.png"
+  },
+  {
+   "id": "con-humo",
+   "nombre": "El humo, en su sitio",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Salmón ahumado y helado, a la vez.",
+   "cita": "Aquí hay un hombre que sabe llevar un plato a una mesa. (Tuck)",
+   "la_tienen": [
+    "robert"
+   ],
+   "img": "con-humo.png"
+  },
+  {
+   "id": "eso-brilla",
+   "nombre": "Eso brilla",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Dejar que Clem pusiera un poco de purpurina.",
+   "cita": "La fruta fresca brilla. Lo sabe todo el mundo. (Tuck)",
+   "la_tienen": [
+    "ileen"
+   ],
+   "img": "eso-brilla.png"
+  },
+  {
+   "id": "la-vuelta-a-la-tatin",
+   "nombre": "La vuelta a la Tatin",
+   "juez": "tuck",
+   "ronda": "Ronda 3",
+   "como": "Dar vuelta la Tatin en el aire sin perder una gota.",
+   "cita": "Me contó el cuento, y el cuento era del plato. (Tuck)",
+   "la_tienen": [
+    "irina"
+   ],
+   "img": "la-vuelta-a-la-tatin.png"
   }
  ]
 }
