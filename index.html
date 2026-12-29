@@ -508,6 +508,17 @@ table.work.r2-t th[scope=row]{background:var(--card);color:inherit;font-family:i
 #jengibre{position:fixed;right:14px;bottom:-14px;width:54px;z-index:3;pointer-events:none;image-rendering:pixelated;transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 @media (max-width:640px){#jengibre{width:40px}.navidad .pizarra::after{width:52px;height:50px}}
 @media (prefers-reduced-motion:reduce){.navidad .wrap::before{animation:none}}
+/* ===== Año Nuevo (del 29 de diciembre al 10 de enero, encima de Navidad; ver ANONUEVO en el script) ===== */
+.anonuevo .wrap::before{height:34px;background:url(anonuevo/luces-tira.png) repeat-x left center/auto 34px}
+.anonuevo header.top::before{left:-4px;right:-4px;top:-22px;height:58px;background:url(anonuevo/guirnalda-tira.png) repeat-x center top/auto 58px}
+.anonuevo header.top,.anonuevo.jug header.top{padding-top:44px;background:#1F2747}
+.anonuevo header.top::after{bottom:-34px;height:35px;background:url(anonuevo/serpentinas-tira.png) repeat-x left top/auto 35px;opacity:1}
+.anonuevo nav.tabs{margin-top:42px}
+.anonuevo .brand h1::before{left:-15px;top:-25px;width:24px;height:33px;background-image:url(anonuevo/gorro-azul.png)}
+.anonuevo .pizarra::before{left:18px;right:110px;top:-22px;width:auto;height:24px;background:url(anonuevo/confeti-tira.png) repeat-x left bottom/auto 24px}
+.anonuevo .pizarra::after{top:-34px;width:78px;height:74px;background-image:url(anonuevo/reloj.png)}
+.anonuevo #jengibre{width:74px;bottom:6px}
+@media (max-width:640px){.anonuevo header.top::before{height:44px;background-size:auto 44px}.anonuevo header.top{padding-top:32px}.anonuevo #jengibre{width:52px}.anonuevo .pizarra::after{width:56px;height:54px}}
 @media print{#nieve,#jengibre{display:none}}
 </style>
 
@@ -531,7 +542,9 @@ const FICHAS={"logan":{"at":[3,4,8,7,5,5,2],"hb":[4,2,2,4,2,4,7,7,7,9,7,7,7,2,2,
 <script>
 // Navidad: se define al principio porque las plantillas usan gorroHTML desde el primer render
 const NAVIDAD=(()=>{ const d=new Date(), m=d.getMonth(), dd=d.getDate(); return m===11||(m===0&&dd<=10); })();
-const GORROS=['gorro-noel','gorro-chef-navidad','cuernos-reno','orejeras','bufanda'];
+const ANONUEVO=(()=>{ const d=new Date(), m=d.getMonth(), dd=d.getDate(); return (m===11&&dd>=29)||(m===0&&dd<=10); })(); // Año Nuevo: mismas piezas que Navidad, con otros dibujos
+const NV_DIR=ANONUEVO?'anonuevo/':'navidad/';
+const GORROS=ANONUEVO?['gorro-azul','gorro-chef','corona','gorro-rayas','lentes','mono']:['gorro-noel','gorro-chef-navidad','cuernos-reno','orejeras','bufanda'];
 const GORRO0={t:0,x:22,y:2,r:-15};
 
 // ---------------------------------------------------------------- modo día / noche (se recuerda en este navegador)
@@ -2526,9 +2539,9 @@ else fbGet(DOC_PUB).then(o=>{ if(o&&!UNLOCK){ aplicarEstado(o,false); render(); 
 function gorroDe(id){ let o=null; try{ o=JSON.parse(localStorage.getItem('mc-gorro-'+id)||'null'); }catch(e){} return Object.assign({},GORRO0,o||{}); }
 function gorroGuarda(id,o){ try{ localStorage.setItem('mc-gorro-'+id,JSON.stringify(o)); }catch(e){} }
 function gorroHTML(id){ if(!NAVIDAD) return ''; const g=gorroDe(id);
-  return `<img class="nv-gorro" alt="" draggable="false" data-gorro="${esc(id)}" src="navidad/${GORROS[g.t%GORROS.length]}.png" style="left:${g.x}%;top:${g.y}%;--r:${g.r}deg" title="Arrástrame para acomodarme · doble clic para cambiar de gorro · rueda para girarme"><span class="nv-ayuda">Arrastra el gorro · doble clic para cambiarlo</span>`; }
+  return `<img class="nv-gorro" alt="" draggable="false" data-gorro="${esc(id)}" src="${NV_DIR}${GORROS[g.t%GORROS.length]}.png" style="left:${g.x}%;top:${g.y}%;--r:${g.r}deg" title="Arrástrame para acomodarme · doble clic para cambiar de gorro · rueda para girarme"><span class="nv-ayuda">Arrastra el gorro · doble clic para cambiarlo</span>`; }
 (function(){ let d=null, ultimo={t:0,id:''};
-  const cambia=(el,id)=>{ const g=gorroDe(id); g.t=(g.t+1)%GORROS.length; gorroGuarda(id,g); document.querySelectorAll(`.nv-gorro[data-gorro="${id}"]`).forEach(x=>x.src='navidad/'+GORROS[g.t]+'.png'); };
+  const cambia=(el,id)=>{ const g=gorroDe(id); g.t=(g.t+1)%GORROS.length; gorroGuarda(id,g); document.querySelectorAll(`.nv-gorro[data-gorro="${id}"]`).forEach(x=>x.src=NV_DIR+GORROS[g.t]+'.png'); };
   document.addEventListener('pointerdown',e=>{ const el=e.target.closest('.nv-gorro'); if(!el) return; e.preventDefault();
     const box=el.parentElement.getBoundingClientRect(); d={el,id:el.dataset.gorro,box,x0:e.clientX,y0:e.clientY,mov:false}; el.classList.add('drag'); try{ el.setPointerCapture(e.pointerId); }catch(x){} });
   document.addEventListener('pointermove',e=>{ if(!d) return; if(Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)>4) d.mov=true; if(!d.mov) return;
@@ -2546,7 +2559,7 @@ function nieveQuiere(){ let v=null; try{ v=localStorage.getItem('mc-nieve'); }ca
 function nieveCopo(nuevo){ const W=innerWidth,H=innerHeight, z=Math.random(); return {x:Math.random()*W,y:nuevo?-10:Math.random()*H,z,s:z<.7?2+Math.round(z*2):3,vy:.35+z*1.1,vx:(Math.random()-.5)*.3,fase:Math.random()*6.28,am:.3+Math.random()*.8,estrella:z>.86}; }
 function nieveFrame(){ const {ctx,cv,f}=NIEVE; ctx.clearRect(0,0,cv.width,cv.height); const dpr=cv._dpr;
   for(const c of f){ c.fase+=.012; c.y+=c.vy; c.x+=c.vx+Math.sin(c.fase)*c.am*.4; if(c.y>innerHeight+8||c.x<-10||c.x>innerWidth+10) Object.assign(c,nieveCopo(true));
-    const x=Math.round(c.x)*dpr, y=Math.round(c.y)*dpr, p=Math.max(1,Math.round(dpr)); ctx.globalAlpha=.45+c.z*.5; ctx.fillStyle=c.z>.5?'#FFFFFF':'#E6F0FA';
+    const x=Math.round(c.x)*dpr, y=Math.round(c.y)*dpr, p=Math.max(1,Math.round(dpr)); ctx.globalAlpha=.45+c.z*.5; ctx.fillStyle=ANONUEVO?(c.col||(c.col=['#D9A441','#F3D98B','#8E2F42','#2B355C','#F6EBD2'][Math.floor(Math.random()*5)])):(c.z>.5?'#FFFFFF':'#E6F0FA');
     if(c.estrella){ ctx.fillRect(x-2*p,y,5*p,p); ctx.fillRect(x,y-2*p,p,5*p); ctx.fillRect(x-p,y-p,p,p); ctx.fillRect(x+p,y+p,p,p); ctx.fillRect(x+p,y-p,p,p); ctx.fillRect(x-p,y+p,p,p); }
     else ctx.fillRect(x,y,c.s*p,c.s*p); }
   NIEVE.raf=requestAnimationFrame(nieveFrame); }
@@ -2555,11 +2568,11 @@ function nieveTam(){ const cv=NIEVE.cv; if(!cv) return; const dpr=Math.min(2,dev
 function nieveSet(on){ NIEVE.on=on; try{ localStorage.setItem('mc-nieve',on?'1':'0'); }catch(e){}
   if(on){ if(!NIEVE.cv){ const cv=document.createElement('canvas'); cv.id='nieve'; cv.setAttribute('aria-hidden','true'); document.body.prepend(cv); NIEVE.cv=cv; NIEVE.ctx=cv.getContext('2d'); addEventListener('resize',nieveTam); } NIEVE.cv.hidden=false; nieveTam(); cancelAnimationFrame(NIEVE.raf); nieveFrame(); }
   else { cancelAnimationFrame(NIEVE.raf); if(NIEVE.cv) NIEVE.cv.hidden=true; }
-  const b=document.getElementById('nieveBtn'); if(b){ b.textContent=on?'❄ Nieve activada':'❄ Nieve desactivada'; b.setAttribute('aria-pressed',on?'true':'false'); } }
+  const b=document.getElementById('nieveBtn'); if(b){ b.textContent=ANONUEVO?(on?'✦ Confeti activado':'✦ Confeti desactivado'):(on?'❄ Nieve activada':'❄ Nieve desactivada'); b.setAttribute('aria-pressed',on?'true':'false'); } }
 document.addEventListener('visibilitychange',()=>{ if(!NIEVE.on) return; if(document.hidden) cancelAnimationFrame(NIEVE.raf); else { cancelAnimationFrame(NIEVE.raf); nieveFrame(); } });
-function navidadDeco(){ if(!NAVIDAD) return; document.body.classList.add('navidad');
-  if(!document.getElementById('nieveBtn')){ const t=document.getElementById('temaBtn'); if(t){ const b=document.createElement('button'); b.className='tema'; b.id='nieveBtn'; b.type='button'; b.title='Activar o desactivar la nieve'; b.addEventListener('click',()=>nieveSet(!NIEVE.on)); t.after(b); } }
+function navidadDeco(){ if(!NAVIDAD) return; document.body.classList.add('navidad'); if(ANONUEVO) document.body.classList.add('anonuevo');
+  if(!document.getElementById('nieveBtn')){ const t=document.getElementById('temaBtn'); if(t){ const b=document.createElement('button'); b.className='tema'; b.id='nieveBtn'; b.type='button'; b.title=ANONUEVO?'Activar o desactivar el confeti':'Activar o desactivar la nieve'; b.addEventListener('click',()=>nieveSet(!NIEVE.on)); t.after(b); } }
   nieveSet(nieveQuiere());
-  if(!document.getElementById('jengibre')){ const g=document.createElement('img'); g.id='jengibre'; g.alt=''; g.src='navidad/galleta-jengibre.png'; document.body.appendChild(g); } }
+  if(!document.getElementById('jengibre')){ const g=document.createElement('img'); g.id='jengibre'; g.alt=''; g.src=ANONUEVO?'anonuevo/souffle.png':'navidad/galleta-jengibre.png'; document.body.appendChild(g); } }
 navidadDeco();
 </script>
