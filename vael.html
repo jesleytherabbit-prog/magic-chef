@@ -88,7 +88,7 @@ const IMG={vael:'https://i.imgur.com/kpcQR4h.jpeg',hoja:'https://i.imgur.com/2NM
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS='mc-vael-v1';
-const OP={pocion:{n:'Le regalaste una poción'},planta:{n:'Le regalaste una planta',tir:'Inteligencia + Herbología'},hablar:{n:'Le hablaste de plantas',tir:'Percepción + Investigación'},halago:{n:'La halagaste o seduciste'},maltrato:{n:'Maltrataste un ingrediente'}};
+const OP={pocion:{n:'Le regalaste una poción'},planta:{n:'Le regalaste una planta',tir:'Inteligencia + Herbología'},hablar:{n:'Le hablaste de plantas',tir:'Percepción + Investigación'},halago:{n:'La halagaste o seduciste'},maltrato:{n:'Maltrataste un ingrediente'},sacrificio:{n:'Sacrificaste 3 Brotes'}};
 const ETAPAS=[{n:'Cortesía',r:'0 a 2',q:'Buenos días. Cuide las plantas y no hablaremos de más.'},{n:'Curiosidad',r:'3 a 5',q:'Usted hace preguntas interesantes. Siga.'},{n:'Complicidad',r:'6 a 8',q:'Con usted el invernadero se siente menos solo.'},{n:'Para siempre',r:'9 y 10',q:'Una planta no miente. Usted tampoco.'}];
 const etapaIdx=b=>b>=9?3:b>=6?2:b>=3?1:0;
 const foto=f=>f.img||FOTOS[f.id]||('data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 120"><rect width="96" height="120" fill="#F3EAD8"/><text x="48" y="78" font-family="Georgia,serif" font-size="54" font-weight="700" text-anchor="middle" fill="#B8924A">${esc((f.n||'?')[0])}</text></svg>`));
